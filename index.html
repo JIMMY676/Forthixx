@@ -1,128 +1,213 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Forthix | Stock Search</title>
+<title>Forthix | Market Intelligence</title>
 
 <style>
+* { box-sizing: border-box; }
+
 body {
-  font-family: Arial, sans-serif;
-  background: #0b0f1a;
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(180deg, #0b0f1a, #111827);
   color: white;
+}
+
+/* HERO */
+.hero {
+  height: 70vh;
+  background: url('https://images.unsplash.com/photo-1520607162513-77705c0f0d4a') center/cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   padding: 40px;
 }
-input {
-  padding: 12px;
-  width: 260px;
-  font-size: 16px;
+
+.hero-overlay {
+  background: rgba(0,0,0,0.6);
+  padding: 40px;
+  border-radius: 12px;
 }
+
+.hero h1 {
+  font-size: 48px;
+  margin-bottom: 10px;
+}
+
+.hero p {
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+/* SEARCH */
+.search {
+  margin-top: 20px;
+}
+
+.search input {
+  padding: 14px;
+  width: 280px;
+  font-size: 16px;
+  border-radius: 6px;
+  border: none;
+}
+
+/* CONTENT */
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 40px 20px;
+}
+
+.card {
+  background: #0f172a;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.4);
+}
+
 #loading {
-  color: #60a5fa;
+  color: #38bdf8;
   margin-top: 10px;
 }
-#output {
-  margin-top: 15px;
-  font-size: 18px;
-}
+
+/* NEWS */
 .news a {
   display: block;
-  color: #60a5fa;
-  margin-top: 8px;
+  margin: 10px 0;
+  color: #38bdf8;
   text-decoration: none;
 }
+
 .news a:hover {
   text-decoration: underline;
 }
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
 iframe {
-  margin-top: 20px;
+  width: 100%;
   border-radius: 10px;
+  border: none;
 }
 </style>
 </head>
 
 <body>
 
-<h1>Forthix</h1>
-<p>Fast stock price, news, and charts</p>
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-overlay">
+    <h1>Forthix</h1>
+    <p>Live stock prices, news, charts & market voices</p>
 
-<input id="ticker" placeholder="Type a stock ticker (AAPL)">
-<div id="loading"></div>
-<div id="output"></div>
-<div class="news" id="news"></div>
+    <div class="search">
+      <input id="ticker" placeholder="Enter ticker (AAPL, TSLA, SPY)">
+      <div id="loading"></div>
+    </div>
+  </div>
+</div>
 
-<iframe id="chart" width="100%" height="420"></iframe>
+<!-- MAIN -->
+<div class="container">
+
+  <div class="card" id="output"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>📈 Chart</h3>
+      <iframe id="chart" height="350"></iframe>
+    </div>
+
+    <div class="card">
+      <h3>📰 Latest News</h3>
+      <div class="news" id="news"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🎥 Market Commentary</h3>
+    <iframe id="video" height="400"></iframe>
+  </div>
+
+</div>
 
 <script>
 let timer;
 
 document.getElementById("ticker").addEventListener("input", () => {
   clearTimeout(timer);
-  timer = setTimeout(fetchStock, 600);
+  timer = setTimeout(loadStock, 700);
 });
 
-async function fetchStock() {
+async function loadStock() {
   const ticker = document.getElementById("ticker").value.toUpperCase();
   if (!ticker) return;
 
-  document.getElementById("loading").innerText = "Loading...";
+  document.getElementById("loading").innerText = "Loading market data...";
   document.getElementById("output").innerText = "";
   document.getElementById("news").innerHTML = "";
 
   try {
-    // PRICE
+    // PRICE (works even when market closed)
     const res = await fetch(
       `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${ticker}`
     );
     const data = await res.json();
-    const stock = data.quoteResponse.result[0];
+    const s = data.quoteResponse.result[0];
 
-    if (!stock) {
-      document.getElementById("loading").innerText = "Ticker not found.";
-      return;
-    }
+    if (!s) throw "Invalid ticker";
 
-    const price = stock.regularMarketPrice
-      ? `$${stock.regularMarketPrice}`
-      : "Market Closed";
+    const price = s.regularMarketPrice
+      ? `$${s.regularMarketPrice}`
+      : `Last Close: $${s.regularMarketPreviousClose}`;
 
-    document.getElementById("output").innerText =
-      `${stock.shortName} (${ticker}) — ${price}`;
+    document.getElementById("output").innerHTML = `
+      <h2>${s.shortName} (${ticker})</h2>
+      <p><strong>Price:</strong> ${price}</p>
+      <p><strong>Market:</strong> ${s.marketState}</p>
+    `;
 
     // CHART
     document.getElementById("chart").src =
-      `https://s.tradingview.com/widgetembed/?symbol=${ticker}&interval=5&theme=dark`;
+      `https://s.tradingview.com/widgetembed/?symbol=${ticker}&interval=15&theme=dark`;
 
-    // NEWS (FREE RSS)
+    // NEWS (always available)
     const newsRes = await fetch(
       `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${ticker}&region=US&lang=en-US`
     );
     const text = await newsRes.text();
-    const parser = new DOMParser();
-    const xml = parser.parseFromString(text, "text/xml");
+    const xml = new DOMParser().parseFromString(text, "text/xml");
     const items = xml.querySelectorAll("item");
 
     let count = 0;
     items.forEach(item => {
-      if (count >= 5) return;
-      const title = item.querySelector("title").textContent;
-      const link = item.querySelector("link").textContent;
-
+      if (count >= 6) return;
       const a = document.createElement("a");
-      a.href = link;
+      a.href = item.querySelector("link").textContent;
       a.target = "_blank";
-      a.innerText = "• " + title;
-
+      a.innerText = "• " + item.querySelector("title").textContent;
       document.getElementById("news").appendChild(a);
       count++;
     });
 
+    // VIDEO (dynamic stock talk)
+    document.getElementById("video").src =
+      `https://www.youtube.com/embed?listType=search&list=${ticker}+stock+analysis`;
+
     document.getElementById("loading").innerText = "";
 
-  } catch (err) {
+  } catch (e) {
     document.getElementById("loading").innerText =
-      "Market closed or data unavailable.";
+      "Data unavailable. Try another ticker.";
   }
 }
 </script>
