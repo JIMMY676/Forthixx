@@ -1,1 +1,131 @@
-index.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Forthix | Stock Search</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0b0f1a;
+  color: white;
+  text-align: center;
+  padding: 40px;
+}
+input {
+  padding: 12px;
+  width: 260px;
+  font-size: 16px;
+}
+#loading {
+  color: #60a5fa;
+  margin-top: 10px;
+}
+#output {
+  margin-top: 15px;
+  font-size: 18px;
+}
+.news a {
+  display: block;
+  color: #60a5fa;
+  margin-top: 8px;
+  text-decoration: none;
+}
+.news a:hover {
+  text-decoration: underline;
+}
+iframe {
+  margin-top: 20px;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Forthix</h1>
+<p>Fast stock price, news, and charts</p>
+
+<input id="ticker" placeholder="Type a stock ticker (AAPL)">
+<div id="loading"></div>
+<div id="output"></div>
+<div class="news" id="news"></div>
+
+<iframe id="chart" width="100%" height="420"></iframe>
+
+<script>
+let timer;
+
+document.getElementById("ticker").addEventListener("input", () => {
+  clearTimeout(timer);
+  timer = setTimeout(fetchStock, 600);
+});
+
+async function fetchStock() {
+  const ticker = document.getElementById("ticker").value.toUpperCase();
+  if (!ticker) return;
+
+  document.getElementById("loading").innerText = "Loading...";
+  document.getElementById("output").innerText = "";
+  document.getElementById("news").innerHTML = "";
+
+  try {
+    // PRICE
+    const res = await fetch(
+      `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${ticker}`
+    );
+    const data = await res.json();
+    const stock = data.quoteResponse.result[0];
+
+    if (!stock) {
+      document.getElementById("loading").innerText = "Ticker not found.";
+      return;
+    }
+
+    const price = stock.regularMarketPrice
+      ? `$${stock.regularMarketPrice}`
+      : "Market Closed";
+
+    document.getElementById("output").innerText =
+      `${stock.shortName} (${ticker}) — ${price}`;
+
+    // CHART
+    document.getElementById("chart").src =
+      `https://s.tradingview.com/widgetembed/?symbol=${ticker}&interval=5&theme=dark`;
+
+    // NEWS (FREE RSS)
+    const newsRes = await fetch(
+      `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${ticker}&region=US&lang=en-US`
+    );
+    const text = await newsRes.text();
+    const parser = new DOMParser();
+    const xml = parser.parseFromString(text, "text/xml");
+    const items = xml.querySelectorAll("item");
+
+    let count = 0;
+    items.forEach(item => {
+      if (count >= 5) return;
+      const title = item.querySelector("title").textContent;
+      const link = item.querySelector("link").textContent;
+
+      const a = document.createElement("a");
+      a.href = link;
+      a.target = "_blank";
+      a.innerText = "• " + title;
+
+      document.getElementById("news").appendChild(a);
+      count++;
+    });
+
+    document.getElementById("loading").innerText = "";
+
+  } catch (err) {
+    document.getElementById("loading").innerText =
+      "Market closed or data unavailable.";
+  }
+}
+</script>
+
+</body>
+</html>
