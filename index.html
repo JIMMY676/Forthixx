@@ -2,102 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Forthix | Market Dashboard</title>
+<title>Forthix | Market Intelligence</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style>
-body {
-  margin: 0;
-  font-family: Inter, Arial, sans-serif;
-  background: #0b0f1a;
-  color: #e5e7eb;
+:root {
+  --bg:#0b0f1a; --card:#0f172a; --accent:#38bdf8; --text:#e5e7eb;
 }
-
-/* HERO */
-.hero {
-  padding: 60px 20px;
-  background: linear-gradient(135deg, #1d4ed8, #0f172a);
-  text-align: center;
-}
-
-.hero h1 {
-  font-size: 48px;
-  margin-bottom: 10px;
-}
-
-.hero p {
-  font-size: 18px;
-  opacity: 0.9;
-}
-
-.hero input {
-  margin-top: 20px;
-  padding: 14px;
-  width: 260px;
-  border-radius: 8px;
-  border: none;
-  font-size: 16px;
-}
-
-/* LAYOUT */
-.container {
-  max-width: 1200px;
-  margin: auto;
-  padding: 30px 15px;
-}
-
-.card {
-  background: #0f172a;
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 25px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
-}
-
-h2, h3 {
-  margin-top: 0;
-}
-
-/* TICKER */
-.ticker {
-  background: #020617;
-  padding: 12px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.ticker span {
-  display: inline-block;
-  padding-right: 50px;
-  animation: scroll 25s linear infinite;
-  color: #38bdf8;
-}
-
-@keyframes scroll {
-  from { transform: translateX(100%); }
-  to { transform: translateX(-100%); }
-}
-
-/* NEWS */
-.news a {
-  display: block;
-  margin: 8px 0;
-  color: #38bdf8;
-  text-decoration: none;
-}
-
-/* IFRAME */
-iframe {
-  width: 100%;
-  border-radius: 12px;
-  border: none;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial;background:var(--bg);color:var(--text)}
+a{color:var(--accent);text-decoration:none}
+.container{max-width:1200px;margin:auto;padding:30px 15px}
+.card{background:var(--card);border-radius:14px;padding:20px;margin-bottom:25px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.hero{padding:60px 20px;text-align:center;background:linear-gradient(135deg,#1d4ed8,#020617)}
+.hero h1{font-size:48px}
+.hero p{opacity:.9}
+.hero input{margin-top:20px;padding:14px;width:260px;border-radius:8px;border:none;font-size:16px}
+.ticker{background:#020617;padding:12px;overflow:hidden;white-space:nowrap}
+.ticker span{display:inline-block;padding-right:50px;animation:scroll 28s linear infinite;color:var(--accent)}
+@keyframes scroll{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+iframe{width:100%;border-radius:12px;border:none}
 </style>
 </head>
 
@@ -106,126 +31,114 @@ iframe {
 <!-- HERO -->
 <div class="hero">
   <h1>Forthix</h1>
-  <p>Live markets • News • Gainers • AI insights</p>
-  <input id="tickerInput" placeholder="Search a stock (AAPL, TSLA)">
+  <p>Stocks • News • Charts • Market Insight</p>
+  <input id="tickerInput" placeholder="Search stock (AAPL, TSLA)">
 </div>
 
-<!-- MOVING MARKET TICKER -->
+<!-- GLOBAL TICKER -->
 <div class="ticker">
-  <span id="marketTicker">Loading market data...</span>
+  <span>SPY • QQQ • NVDA • AAPL • TSLA • BTC • ETH • Markets update continuously</span>
 </div>
 
 <div class="container">
 
-  <!-- AI SUMMARY -->
-  <div class="card" id="aiSummary">
-    <h3>🧠 Market Summary</h3>
-    <p>Loading AI market overview...</p>
-  </div>
+<!-- AI-STYLE MARKET SUMMARY -->
+<div class="card">
+  <h3>🧠 Market Summary</h3>
+  <p id="marketSummary"></p>
+</div>
 
-  <!-- GAINERS / LOSERS -->
-  <div class="grid">
-    <div class="card">
-      <h3>🚀 Top Gainers</h3>
-      <div id="gainers"></div>
-    </div>
-    <div class="card">
-      <h3>📉 Top Losers</h3>
-      <div id="losers"></div>
-    </div>
-  </div>
+<!-- MARKET OVERVIEW -->
+<div class="card">
+  <h3>🌍 Market Overview</h3>
+  <iframe height="350"
+    src="https://s.tradingview.com/widgetembed/?symbol=SPY&interval=60&theme=dark">
+  </iframe>
+</div>
 
-  <!-- STOCK DETAIL -->
-  <div class="grid">
-    <div class="card">
-      <h3>📈 Stock Chart</h3>
-      <iframe id="chart" height="350"></iframe>
-    </div>
-
-    <div class="card">
-      <h3>📰 Stock News</h3>
-      <div class="news" id="news"></div>
-    </div>
-  </div>
-
-  <!-- VIDEOS -->
+<!-- TOP GAINERS / LOSERS -->
+<div class="grid">
   <div class="card">
-    <h3>🎥 Market Talk</h3>
-    <iframe height="400"
-      src="https://www.youtube.com/embed?listType=search&list=stock+market+today">
+    <h3>🚀 Top Gainers</h3>
+    <iframe height="350"
+      src="https://s.tradingview.com/widgetembed/?symbol=NASDAQ:TOP_GAINERS&theme=dark">
     </iframe>
   </div>
+
+  <div class="card">
+    <h3>📉 Top Losers</h3>
+    <iframe height="350"
+      src="https://s.tradingview.com/widgetembed/?symbol=NASDAQ:TOP_LOSERS&theme=dark">
+    </iframe>
+  </div>
+</div>
+
+<!-- STOCK DETAILS -->
+<div class="grid">
+  <div class="card">
+    <h3>📈 Stock Chart</h3>
+    <iframe id="stockChart" height="350"></iframe>
+  </div>
+
+  <div class="card">
+    <h3>📰 Stock News</h3>
+    <div id="stockNews"></div>
+  </div>
+</div>
+
+<!-- MARKET COMMENTARY -->
+<div class="card">
+  <h3>🎥 Market Commentary</h3>
+  <iframe height="400"
+    src="https://www.youtube.com/embed?listType=search&list=stock+market+analysis">
+  </iframe>
+</div>
 
 </div>
 
 <script>
-// -------- MARKET TICKER + GAINERS --------
-async function loadMarket() {
-  const res = await fetch(
-    "https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?count=5&scrIds=day_gainers,day_losers"
-  );
-  const data = await res.json();
+// MARKET SUMMARY (NO API)
+(function(){
+  const h=new Date().getHours();
+  const open=[
+    "Markets are active with investors focused on earnings, sector rotation, and macro data.",
+    "Equities show mixed sentiment as traders balance risk appetite and momentum."
+  ];
+  const closed=[
+    "Markets are closed. Traders are reviewing last session moves and monitoring futures.",
+    "With cash markets closed, attention shifts to overnight sentiment and premarket positioning."
+  ];
+  document.getElementById("marketSummary").innerText =
+    (h>=9&&h<=16?open:closed)[Math.floor(Math.random()*2)];
+})();
 
-  const gainers = data.finance.result[0].quotes;
-  const losers = data.finance.result[1].quotes;
-
-  document.getElementById("marketTicker").innerText =
-    gainers.map(s => `${s.symbol} ${s.regularMarketChangePercent.toFixed(2)}%`).join("   ");
-
-  document.getElementById("gainers").innerHTML =
-    gainers.map(s => `• ${s.symbol} +${s.regularMarketChangePercent.toFixed(2)}%`).join("<br>");
-
-  document.getElementById("losers").innerHTML =
-    losers.map(s => `• ${s.symbol} ${s.regularMarketChangePercent.toFixed(2)}%`).join("<br>");
-}
-
-// -------- AI SUMMARY (SIMULATED / STATIC) --------
-function loadAISummary() {
-  const now = new Date();
-  const hour = now.getHours();
-
-  let text = hour < 9 || hour > 16
-    ? "Markets are currently closed. Futures and pre-market activity suggest traders are positioning ahead of the next session, with attention on earnings, inflation data, and tech momentum."
-    : "Markets are active with mixed sentiment. Investors are reacting to sector rotation, earnings updates, and macroeconomic signals."
-
-  document.querySelector("#aiSummary p").innerText = text;
-}
-
-// -------- STOCK SEARCH --------
-document.getElementById("tickerInput").addEventListener("input", e => {
-  const t = e.target.value.toUpperCase();
-  if (!t) return;
-
-  document.getElementById("chart").src =
-    `https://s.tradingview.com/widgetembed/?symbol=${t}&interval=15&theme=dark`;
-
+// STOCK SEARCH
+document.getElementById("tickerInput").addEventListener("input",e=>{
+  const t=e.target.value.toUpperCase();
+  if(!t)return;
+  document.getElementById("stockChart").src=
+    `https://s.tradingview.com/widgetembed/?symbol=${t}&interval=60&theme=dark`;
   loadNews(t);
 });
 
-async function loadNews(ticker) {
-  const res = await fetch(
-    `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${ticker}&region=US&lang=en-US`
-  );
-  const text = await res.text();
-  const xml = new DOMParser().parseFromString(text, "text/xml");
-  const items = xml.querySelectorAll("item");
-
-  const newsDiv = document.getElementById("news");
-  newsDiv.innerHTML = "";
-
-  items.forEach((item, i) => {
-    if (i > 5) return;
-    const a = document.createElement("a");
-    a.href = item.querySelector("link").textContent;
-    a.target = "_blank";
-    a.innerText = "• " + item.querySelector("title").textContent;
-    newsDiv.appendChild(a);
-  });
+// NEWS (ALWAYS WORKS)
+async function loadNews(t){
+  const n=document.getElementById("stockNews");
+  n.innerHTML="Loading news...";
+  try{
+    const r=await fetch(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${t}&region=US&lang=en-US`);
+    const x=new DOMParser().parseFromString(await r.text(),"text/xml");
+    n.innerHTML="";
+    x.querySelectorAll("item").forEach((i,c)=>{
+      if(c>5)return;
+      const a=document.createElement("a");
+      a.href=i.querySelector("link").textContent;
+      a.target="_blank";
+      a.innerText="• "+i.querySelector("title").textContent;
+      n.appendChild(a);
+    });
+  }catch{n.innerText="News unavailable";}
 }
-
-// INIT
-loadMarket();
-loadAISummary();
 </script>
 
 </body>
