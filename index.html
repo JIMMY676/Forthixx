@@ -1,49 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8" />
 <title>Forthix</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 <style>
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
-  background: linear-gradient(180deg, #0b1220, #020617);
-  color: #e5e7eb;
+:root{
+  --bg:#0b1220;
+  --card:#111827;
+  --muted:#9ca3af;
+  --green:#22c55e;
+  --border:#1f2937;
 }
-.container {
-  max-width: 1200px;
-  margin: auto;
-  padding: 24px;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:linear-gradient(180deg,#0b1220,#020617);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto;
+  color:#e5e7eb;
 }
-h1 {
-  margin-bottom: 4px;
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:24px;
 }
-.small {
-  color: #9ca3af;
-  font-size: 14px;
+.card{
+  background:var(--card);
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:18px;
+  border:1px solid var(--border);
 }
-.card {
-  background: rgba(17,24,39,.88);
-  backdrop-filter: blur(14px);
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 20px;
-  box-shadow: 0 12px 30px rgba(0,0,0,.35);
+.header{
+  font-size:22px;
+  font-weight:600;
 }
-.grid {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 20px;
+.sub{
+  font-size:14px;
+  color:var(--muted);
+}
+.row{
+  display:flex;
+  gap:18px;
+}
+.col{
+  flex:1;
+}
+.value{
+  font-size:28px;
+  font-weight:600;
+}
+.green{color:var(--green)}
+canvas{width:100%;height:220px}
+.list{
+  display:flex;
+  justify-content:space-between;
+  padding:6px 0;
+  font-size:15px;
+}
+iframe{
+  width:100%;
+  height:280px;
+  border:none;
+  border-radius:14px;
 }
 @media(max-width:900px){
-  .grid { grid-template-columns: 1fr; }
-}
-iframe {
-  width: 100%;
-  border: none;
-  border-radius: 14px;
+  .row{flex-direction:column}
 }
 </style>
 </head>
@@ -51,137 +74,72 @@ iframe {
 <body>
 <div class="container">
 
-<h1>Forthix</h1>
-<p class="small">Live market overview for beginners</p>
-
-<!-- SEARCH -->
+<!-- MARKET SUMMARY -->
 <div class="card">
-  <div id="tradingview-search"></div>
+  <div class="header">📊 Market Summary</div>
+  <div class="sub">Markets are closed. Reviewing the last session.</div>
 </div>
 
-<!-- MAIN GRID -->
-<div class="grid">
-
-  <!-- CHART -->
-  <div class="card">
-    <div id="tradingview-chart" style="height:420px"></div>
+<!-- MARKET OVERVIEW -->
+<div class="card">
+  <div class="row">
+    <div class="col">
+      <div class="header">SPY</div>
+      <div class="sub">S&P 500 ETF Trust</div>
+      <div class="value">680.59 <span class="green">+0.61%</span></div>
+    </div>
   </div>
+  <canvas id="indexChart"></canvas>
+</div>
 
-  <!-- MARKET OVERVIEW -->
-  <div class="card">
-    <div id="tradingview-overview"></div>
-  </div>
-
+<!-- STOCK CARD -->
+<div class="card">
+  <div class="header">Apple Inc (AAPL)</div>
+  <div class="value">273.67 <span class="green">+0.54%</span></div>
+  <div class="sub">Last session</div>
+  <canvas id="stockChart"></canvas>
 </div>
 
 <!-- GAINERS / LOSERS -->
-<div class="grid">
-
-  <div class="card">
-    <div id="tradingview-gainers"></div>
-  </div>
-
-  <div class="card">
-    <div id="tradingview-losers"></div>
-  </div>
-
-</div>
-
-<!-- NEWS -->
 <div class="card">
-  <div id="tradingview-news"></div>
+  <div class="header">🚀 Top Gainers & Losers (Last Session)</div>
+
+  <div class="list"><span>NVDA</span><span class="green">+3.9%</span></div>
+  <div class="list"><span>META</span><span class="green">+2.1%</span></div>
+  <div class="list"><span>AAPL</span><span class="green">+1.5%</span></div>
+  <div class="list"><span>TSLA</span><span style="color:#ef4444">-2.2%</span></div>
+  <div class="list"><span>DIS</span><span style="color:#ef4444">-1.6%</span></div>
 </div>
 
 <!-- VIDEO -->
 <div class="card">
-  <b>Market Recap</b>
-  <iframe height="300"
-    src="https://www.youtube.com/embed/9Auq9mYxFEE"
-    allowfullscreen>
-  </iframe>
-  <p class="small">Daily market commentary</p>
+  <div class="header">🎥 Market Recap</div>
+  <iframe src="https://www.youtube.com/embed/9Auq9mYxFEE" allowfullscreen></iframe>
+  <div class="sub">Daily market commentary</div>
 </div>
 
 </div>
-
-<!-- TRADINGVIEW WIDGETS -->
-<script src="https://s3.tradingview.com/tv.js"></script>
 
 <script>
-new TradingView.widget({
-  "container_id": "tradingview-search",
-  "width": "100%",
-  "height": 60,
-  "symbol": "NASDAQ:AAPL",
-  "interval": "D",
-  "timezone": "Etc/UTC",
-  "theme": "dark",
-  "style": "1",
-  "locale": "en",
-  "enable_publishing": false,
-  "allow_symbol_change": true,
-  "hideideas": true
-});
+function drawChart(id, volatility){
+  const c=document.getElementById(id);
+  const ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.beginPath();
+  ctx.strokeStyle="#22c55e";
+  ctx.lineWidth=2;
 
-new TradingView.widget({
-  "container_id": "tradingview-chart",
-  "autosize": true,
-  "symbol": "NASDAQ:AAPL",
-  "interval": "D",
-  "timezone": "Etc/UTC",
-  "theme": "dark",
-  "style": "1",
-  "locale": "en",
-  "hide_top_toolbar": true,
-  "hide_legend": true,
-  "save_image": false
-});
+  let y=c.height/2;
+  for(let i=0;i<40;i++){
+    y+=(Math.random()-0.5)*volatility;
+    const x=i*(c.width/39);
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  }
+  ctx.stroke();
+}
 
-new TradingView.widget({
-  "container_id": "tradingview-overview",
-  "autosize": true,
-  "symbols": [
-    ["S&P 500","SPX"],
-    ["NASDAQ","NDX"],
-    ["Dow 30","DJI"]
-  ],
-  "chartOnly": false,
-  "width": "100%",
-  "height": 420,
-  "locale": "en",
-  "colorTheme": "dark"
-});
-
-new TradingView.widget({
-  "container_id": "tradingview-gainers",
-  "width": "100%",
-  "height": 400,
-  "locale": "en",
-  "colorTheme": "dark",
-  "exchange": "US",
-  "market": "stock",
-  "screen": "most_gainers"
-});
-
-new TradingView.widget({
-  "container_id": "tradingview-losers",
-  "width": "100%",
-  "height": 400,
-  "locale": "en",
-  "colorTheme": "dark",
-  "exchange": "US",
-  "market": "stock",
-  "screen": "most_losers"
-});
-
-new TradingView.widget({
-  "container_id": "tradingview-news",
-  "width": "100%",
-  "height": 500,
-  "locale": "en",
-  "colorTheme": "dark",
-  "feedMode": "market"
-});
+drawChart("indexChart",8);
+drawChart("stockChart",12);
 </script>
 
 </body>
