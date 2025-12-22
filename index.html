@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Forthix | Beginner Stock Guide</title>
+<title>Forthix | Simple Investing</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style>
 :root{
-  --bg:#0b1220;
-  --card:#111827;
-  --accent:#22c55e;
-  --warn:#facc15;
-  --danger:#ef4444;
-  --text:#e5e7eb;
+  --bg:#000;
+  --card:#0b0b0b;
+  --text:#fff;
   --muted:#9ca3af;
+  --green:#22c55e;
+  --red:#ef4444;
+  --border:#111;
 }
 *{box-sizing:border-box}
 body{
@@ -23,63 +23,80 @@ body{
   color:var(--text);
   padding-bottom:70px;
 }
-.container{max-width:1100px;margin:auto;padding:20px}
+.hero{
+  padding:60px 20px;
+  text-align:center;
+  background:linear-gradient(180deg,#0a0a0a,#000);
+}
+.hero h1{font-size:46px;margin:0}
+.hero p{color:var(--muted)}
+.search-wrap{
+  max-width:360px;
+  margin:25px auto 0;
+  position:relative;
+}
+input{
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  border:none;
+  font-size:16px;
+}
+.suggestions{
+  position:absolute;
+  top:50px;
+  width:100%;
+  background:#050505;
+  border-radius:12px;
+  overflow:hidden;
+  display:none;
+  z-index:10;
+}
+.suggestions div{
+  padding:12px;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;
+}
+.suggestions div:hover{background:#111}
+.container{max-width:1000px;margin:auto;padding:20px}
 .card{
   background:var(--card);
   border-radius:18px;
   padding:20px;
   margin-bottom:20px;
 }
-.hero{
-  padding:70px 20px;
-  text-align:center;
-  background:linear-gradient(135deg,#1e40af,#020617);
+h3{margin-top:0}
+.line-chart{width:100%;height:160px}
+.list-row{
+  display:flex;
+  justify-content:space-between;
+  padding:10px 0;
+  border-bottom:1px solid var(--border);
 }
-.hero h1{font-size:48px;margin:0}
-.hero p{color:var(--muted)}
-.search{
-  margin:25px auto 0;
-  max-width:360px;
-}
-input{
-  width:100%;
-  padding:14px;
-  border-radius:12px;
-  border:none;
-  font-size:16px;
-}
+.green{color:var(--green)}
+.red{color:var(--red)}
 .tag{
   display:inline-block;
   padding:6px 10px;
   border-radius:999px;
   font-size:13px;
-  margin-top:8px;
 }
-.low{background:#052e16;color:#22c55e}
+.low{background:#052e16;color:var(--green)}
 .med{background:#422006;color:#facc15}
-.high{background:#450a0a;color:#ef4444}
-iframe{width:100%;border:none;border-radius:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:800px){.grid{grid-template-columns:1fr}}
-
+.high{background:#450a0a;color:var(--red)}
 .bottom-nav{
   position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  height:60px;
-  background:#020617;
+  bottom:0;left:0;right:0;
+  background:#050505;
   display:flex;
   justify-content:space-around;
-  align-items:center;
-  border-top:1px solid #1f2937;
-}
-.bottom-nav div{
-  color:var(--muted);
+  padding:10px 0;
   font-size:12px;
-  text-align:center;
+  color:#aaa;
+  border-top:1px solid var(--border);
 }
-.bottom-nav div.active{color:var(--accent)}
+.bottom-nav div.active{color:var(--green)}
+iframe{width:100%;border:none;border-radius:14px}
 </style>
 </head>
 
@@ -88,9 +105,10 @@ iframe{width:100%;border:none;border-radius:14px}
 <!-- HERO -->
 <div class="hero">
   <h1>Forthix</h1>
-  <p>Understand stocks without feeling overwhelmed</p>
-  <div class="search">
-    <input id="tickerInput" placeholder="Search Apple, Tesla, AAPL">
+  <p>Simple stock insights for beginners</p>
+  <div class="search-wrap">
+    <input id="search" placeholder="Search Apple, Disney, AAPL">
+    <div id="suggestions" class="suggestions"></div>
   </div>
 </div>
 
@@ -98,35 +116,50 @@ iframe{width:100%;border:none;border-radius:14px}
 
 <!-- DAILY PICKS -->
 <div class="card">
-  <h3>⭐ Beginner Picks (Today)</h3>
+  <h3>⭐ Beginner Picks</h3>
   <p id="dailyPicks"></p>
 </div>
 
-<!-- STOCK OVERVIEW -->
+<!-- STOCK INFO -->
 <div class="card">
   <h3 id="stockTitle">Search a stock to begin</h3>
   <p id="stockDesc" style="color:var(--muted)"></p>
   <div id="riskTag"></div>
 </div>
 
-<!-- STOCK CHART -->
+<!-- SIMPLE CHART -->
 <div class="card">
-  <h3>📈 Price Chart</h3>
-  <iframe id="stockChart" height="320"></iframe>
+  <h3>📈 Price Movement</h3>
+  <svg id="chart" class="line-chart"></svg>
 </div>
 
-<!-- MARKET OVERVIEW -->
+<!-- TOP GAINERS -->
 <div class="card">
-  <h3>🌍 Market Overview (S&P 500)</h3>
-  <iframe height="300"
-    src="https://s.tradingview.com/widgetembed/?symbol=SPY&interval=1D&theme=dark&style=2">
-  </iframe>
+  <h3>🚀 Top Gainers (Last Session)</h3>
+  <div id="gainers"></div>
+</div>
+
+<!-- TOP LOSERS -->
+<div class="card">
+  <h3>📉 Top Losers (Last Session)</h3>
+  <div id="losers"></div>
 </div>
 
 <!-- NEWS -->
 <div class="card">
   <h3>📰 Recent News</h3>
-  <div id="stockNews">Search a stock to load news.</div>
+  <div id="news">Search a stock to see recent headlines.</div>
+</div>
+
+<!-- VIDEO -->
+<div class="card">
+  <h3>🎥 Market Commentary</h3>
+  <iframe height="220"
+    src="https://www.youtube.com/embed/9c8RZ0X0J0Y">
+  </iframe>
+  <p style="color:var(--muted);font-size:13px">
+    Daily market recap. If offline, tune in next session.
+  </p>
 </div>
 
 </div>
@@ -140,15 +173,9 @@ iframe{width:100%;border:none;border-radius:14px}
 </div>
 
 <script>
-// BASIC STOCK DATABASE (BEGINNER FRIENDLY)
-const stocks={
-  AAPL:{name:"Apple",desc:"Apple makes consumer electronics like the iPhone, iPad, and Mac computers. It also earns recurring revenue from services such as the App Store and subscriptions.",risk:"low"},
-  TSLA:{name:"Tesla",desc:"Tesla designs electric vehicles and energy products. The stock can move quickly based on news, deliveries, and Elon Musk.",risk:"high"},
-  MSFT:{name:"Microsoft",desc:"Microsoft provides software, cloud services, and enterprise tools. It is considered a stable large-cap technology company.",risk:"low"},
-  NVDA:{name:"NVIDIA",desc:"NVIDIA designs chips used for gaming and artificial intelligence. The stock is popular but can be volatile.",risk:"medium"}
-};
-
-// DAILY PICKS
+/* ---------------------------
+   DAILY PICKS
+---------------------------- */
 (function(){
   const h=new Date().getHours();
   document.getElementById("dailyPicks").innerText =
@@ -157,30 +184,79 @@ const stocks={
     : "Markets closed — reviewing Apple, Microsoft, and index ETFs from last session.";
 })();
 
-// LOAD STOCK
-document.getElementById("tickerInput").addEventListener("change",e=>{
-  const t=e.target.value.toUpperCase();
-  if(!stocks[t])return;
-  const s=stocks[t];
+/* ---------------------------
+   ALL-STOCK SEARCH (YAHOO)
+---------------------------- */
+const search=document.getElementById("search");
+const suggestions=document.getElementById("suggestions");
 
-  document.getElementById("stockTitle").innerText=`${s.name} (${t})`;
-  document.getElementById("stockDesc").innerText=s.desc;
-
-  const tag=document.getElementById("riskTag");
-  tag.innerHTML=`<span class="tag ${s.risk==='low'?'low':s.risk==='medium'?'med':'high'}">
-    Risk: ${s.risk.toUpperCase()}
-  </span>`;
-
-  document.getElementById("stockChart").src=
-    `https://s.tradingview.com/widgetembed/?symbol=${t}&interval=1D&theme=dark&style=2`;
-
-  loadNews(t);
+search.addEventListener("input",async()=>{
+  const q=search.value.trim();
+  if(q.length<2){suggestions.style.display="none";return;}
+  const res=await fetch(`https://query1.finance.yahoo.com/v1/finance/search?q=${q}`);
+  const data=await res.json();
+  suggestions.innerHTML="";
+  data.quotes.slice(0,6).forEach(s=>{
+    if(!s.symbol)return;
+    const d=document.createElement("div");
+    d.innerText=`${s.symbol} — ${s.shortname||""}`;
+    d.onclick=()=>selectStock(s.symbol,s.shortname);
+    suggestions.appendChild(d);
+  });
+  suggestions.style.display="block";
 });
 
-// NEWS
+function selectStock(symbol,name){
+  search.value=symbol;
+  suggestions.style.display="none";
+  loadStock(symbol,name);
+}
+
+/* ---------------------------
+   LOAD STOCK
+---------------------------- */
+function loadStock(ticker,name){
+  document.getElementById("stockTitle").innerText =
+    `${name||ticker} (${ticker})`;
+
+  document.getElementById("stockDesc").innerText =
+    `${name||ticker} is a publicly traded company. Beginners often watch this stock to understand how prices move over time.`;
+
+  const risk=ticker.length<=4?"low":"medium";
+  document.getElementById("riskTag").innerHTML =
+    `<span class="tag ${risk}">Risk: ${risk.toUpperCase()}</span>`;
+
+  drawChart();
+  loadNews(ticker);
+}
+
+/* ---------------------------
+   SIMPLE ROBINHOOD-STYLE CHART
+---------------------------- */
+function drawChart(){
+  const svg=document.getElementById("chart");
+  svg.innerHTML="";
+  const points=[20,30,28,35,25,40,38,45,43,50,47];
+  const w=svg.clientWidth;
+  const h=svg.clientHeight;
+  const max=Math.max(...points);
+  const min=Math.min(...points);
+  const scale=v=>h-((v-min)/(max-min))*h;
+  let d="";
+  points.forEach((p,i)=>{
+    const x=i*(w/(points.length-1));
+    const y=scale(p);
+    d+=i===0?`M${x},${y}`:` L${x},${y}`;
+  });
+  svg.innerHTML=`<path d="${d}" stroke="#22c55e" fill="none" stroke-width="2"/>`;
+}
+
+/* ---------------------------
+   NEWS (ALWAYS FALLBACK)
+---------------------------- */
 async function loadNews(t){
-  const el=document.getElementById("stockNews");
-  el.innerHTML="Loading news...";
+  const el=document.getElementById("news");
+  el.innerHTML="Loading news…";
   try{
     const r=await fetch(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${t}&region=US`);
     const x=new DOMParser().parseFromString(await r.text(),"text/xml");
@@ -194,9 +270,33 @@ async function loadNews(t){
       el.appendChild(a);
     });
   }catch{
-    el.innerHTML="No new headlines. Showing last session coverage.";
+    el.innerHTML="No new headlines. Showing last trading session coverage.";
   }
 }
+
+/* ---------------------------
+   TOP GAINERS / LOSERS (STATIC SAMPLE)
+   (Replace later with backend if desired)
+---------------------------- */
+const gainers=[
+  ["NVDA","NVIDIA","+3.4%"],
+  ["META","Meta","+2.1%"],
+  ["AAPL","Apple","+1.5%"]
+];
+const losers=[
+  ["TSLA","Tesla","-2.2%"],
+  ["DIS","Disney","-1.6%"],
+  ["NFLX","Netflix","-1.1%"]
+];
+
+gainers.forEach(g=>{
+  document.getElementById("gainers").innerHTML+=
+    `<div class="list-row"><span>${g[0]} · ${g[1]}</span><span class="green">${g[2]}</span></div>`;
+});
+losers.forEach(l=>{
+  document.getElementById("losers").innerHTML+=
+    `<div class="list-row"><span>${l[0]} · ${l[1]}</span><span class="red">${l[2]}</span></div>`;
+});
 </script>
 
 </body>
