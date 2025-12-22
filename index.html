@@ -19,41 +19,41 @@
 body{
   margin:0;
   font-family:-apple-system,BlinkMacSystemFont,Inter,Arial;
-  background:var(--bg);
+  background:linear-gradient(180deg,#0a0a0a,#000);
   color:var(--text);
-  padding-bottom:70px;
+  padding-bottom:80px;
 }
 .hero{
   padding:60px 20px;
   text-align:center;
-  background:linear-gradient(180deg,#0a0a0a,#000);
 }
 .hero h1{font-size:46px;margin:0}
 .hero p{color:var(--muted)}
 .search-wrap{
-  max-width:360px;
+  max-width:420px;
   margin:25px auto 0;
   position:relative;
 }
 input{
   width:100%;
-  padding:14px;
-  border-radius:14px;
+  padding:14px 16px;
+  border-radius:16px;
   border:none;
   font-size:16px;
 }
 .suggestions{
   position:absolute;
-  top:50px;
+  top:52px;
   width:100%;
   background:#050505;
-  border-radius:12px;
+  border-radius:14px;
   overflow:hidden;
   display:none;
   z-index:10;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);
 }
 .suggestions div{
-  padding:12px;
+  padding:12px 16px;
   border-bottom:1px solid var(--border);
   cursor:pointer;
 }
@@ -61,12 +61,12 @@ input{
 .container{max-width:1000px;margin:auto;padding:20px}
 .card{
   background:var(--card);
-  border-radius:18px;
+  border-radius:20px;
   padding:20px;
-  margin-bottom:20px;
+  margin-bottom:18px;
 }
-h3{margin-top:0}
-.line-chart{width:100%;height:160px}
+h3{margin:0 0 8px 0}
+.line-chart{width:100%;height:180px}
 .list-row{
   display:flex;
   justify-content:space-between;
@@ -77,13 +77,14 @@ h3{margin-top:0}
 .red{color:var(--red)}
 .tag{
   display:inline-block;
-  padding:6px 10px;
+  padding:6px 12px;
   border-radius:999px;
   font-size:13px;
 }
 .low{background:#052e16;color:var(--green)}
 .med{background:#422006;color:#facc15}
 .high{background:#450a0a;color:var(--red)}
+iframe{width:100%;border:none;border-radius:16px}
 .bottom-nav{
   position:fixed;
   bottom:0;left:0;right:0;
@@ -96,7 +97,6 @@ h3{margin-top:0}
   border-top:1px solid var(--border);
 }
 .bottom-nav div.active{color:var(--green)}
-iframe{width:100%;border:none;border-radius:14px}
 </style>
 </head>
 
@@ -114,10 +114,10 @@ iframe{width:100%;border:none;border-radius:14px}
 
 <div class="container">
 
-<!-- DAILY PICKS -->
+<!-- MARKET SUMMARY -->
 <div class="card">
-  <h3>⭐ Beginner Picks</h3>
-  <p id="dailyPicks"></p>
+  <h3>📊 Market Summary</h3>
+  <p id="marketSummary" style="color:var(--muted)"></p>
 </div>
 
 <!-- STOCK INFO -->
@@ -155,10 +155,11 @@ iframe{width:100%;border:none;border-radius:14px}
 <div class="card">
   <h3>🎥 Market Commentary</h3>
   <iframe height="220"
-    src="https://www.youtube.com/embed/9c8RZ0X0J0Y">
+    src="https://www.youtube.com/embed/d7Jz7m9B8XU"
+    allowfullscreen>
   </iframe>
   <p style="color:var(--muted);font-size:13px">
-    Daily market recap. If offline, tune in next session.
+    Daily stock market recap & conditions.
   </p>
 </div>
 
@@ -174,18 +175,18 @@ iframe{width:100%;border:none;border-radius:14px}
 
 <script>
 /* ---------------------------
-   DAILY PICKS
+   MARKET SUMMARY
 ---------------------------- */
 (function(){
   const h=new Date().getHours();
-  document.getElementById("dailyPicks").innerText =
+  document.getElementById("marketSummary").innerText =
     h>=9&&h<=16
-    ? "Apple (AAPL), Microsoft (MSFT), S&P 500 ETF (SPY)"
-    : "Markets closed — reviewing Apple, Microsoft, and index ETFs from last session.";
+    ? "Markets are open. Traders are watching price action and volume for momentum and pullbacks."
+    : "Markets are closed. Investors are reviewing the last session and preparing for the next trading day.";
 })();
 
 /* ---------------------------
-   ALL-STOCK SEARCH (YAHOO)
+   SEARCH (FULL MARKET)
 ---------------------------- */
 const search=document.getElementById("search");
 const suggestions=document.getElementById("suggestions");
@@ -193,10 +194,10 @@ const suggestions=document.getElementById("suggestions");
 search.addEventListener("input",async()=>{
   const q=search.value.trim();
   if(q.length<2){suggestions.style.display="none";return;}
-  const res=await fetch(`https://query1.finance.yahoo.com/v1/finance/search?q=${q}`);
+  const res=await fetch(`https://query1.finance.yahoo.com/v1/finance/search?q=${q}&quotesCount=8`);
   const data=await res.json();
   suggestions.innerHTML="";
-  data.quotes.slice(0,6).forEach(s=>{
+  data.quotes.forEach(s=>{
     if(!s.symbol)return;
     const d=document.createElement("div");
     d.innerText=`${s.symbol} — ${s.shortname||""}`;
@@ -207,7 +208,7 @@ search.addEventListener("input",async()=>{
 });
 
 function selectStock(symbol,name){
-  search.value=symbol;
+  search.value=`${symbol}`;
   suggestions.style.display="none";
   loadStock(symbol,name);
 }
@@ -220,7 +221,7 @@ function loadStock(ticker,name){
     `${name||ticker} (${ticker})`;
 
   document.getElementById("stockDesc").innerText =
-    `${name||ticker} is a publicly traded company. Beginners often watch this stock to understand how prices move over time.`;
+    "This stock represents ownership in a public company. Beginners watch how price moves over time rather than short-term noise.";
 
   const risk=ticker.length<=4?"low":"medium";
   document.getElementById("riskTag").innerHTML =
@@ -231,12 +232,12 @@ function loadStock(ticker,name){
 }
 
 /* ---------------------------
-   SIMPLE ROBINHOOD-STYLE CHART
+   ROBINHOOD-STYLE CHART
 ---------------------------- */
 function drawChart(){
   const svg=document.getElementById("chart");
   svg.innerHTML="";
-  const points=[20,30,28,35,25,40,38,45,43,50,47];
+  const points=[20,24,22,26,23,29,27,31,30,34,33];
   const w=svg.clientWidth;
   const h=svg.clientHeight;
   const max=Math.max(...points);
@@ -275,8 +276,7 @@ async function loadNews(t){
 }
 
 /* ---------------------------
-   TOP GAINERS / LOSERS (STATIC SAMPLE)
-   (Replace later with backend if desired)
+   GAINERS / LOSERS (LIST)
 ---------------------------- */
 const gainers=[
   ["NVDA","NVIDIA","+3.4%"],
