@@ -8,59 +8,56 @@
 <style>
 body{
   margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto;
-  background:#0b1220;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto;
+  background:linear-gradient(180deg,#0b1220,#020617);
   color:#e5e7eb;
 }
 .container{
-  max-width:900px;
+  max-width:960px;
   margin:auto;
-  padding:20px;
+  padding:24px;
 }
 h1{margin-bottom:6px}
+.small{color:#9ca3af;font-size:14px}
+
 .card{
-  background:#111a2e;
-  border-radius:14px;
-  padding:16px;
-  margin-bottom:16px;
+  background:rgba(17,24,39,.85);
+  backdrop-filter:blur(14px);
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);
 }
+
 input{
   width:100%;
-  padding:14px;
-  border-radius:12px;
-  border:none;
+  padding:16px;
   font-size:16px;
-}
-.autocomplete{position:relative}
-.dropdown{
-  position:absolute;
-  width:100%;
+  border-radius:14px;
+  border:none;
   background:#020617;
-  border-radius:10px;
-  max-height:220px;
-  overflow:auto;
-  z-index:10;
+  color:#fff;
 }
-.dropdown div{
-  padding:10px;
-  cursor:pointer;
+
+canvas{
+  width:100%;
+  height:260px;
 }
-.dropdown div:hover{background:#1e293b}
-.small{color:#9ca3af;font-size:14px}
-canvas{width:100%;height:260px}
+
 .list{
   display:flex;
   justify-content:space-between;
   padding:6px 0;
 }
+
 .green{color:#22c55e}
 .red{color:#ef4444}
-a{color:#60a5fa;text-decoration:none}
+
 iframe{
   width:100%;
   height:260px;
   border:none;
-  border-radius:12px;
+  border-radius:14px;
 }
 </style>
 </head>
@@ -69,153 +66,64 @@ iframe{
 <div class="container">
 
 <h1>Forthix</h1>
-<p class="small">Simple stock insights for beginners</p>
+<p class="small">Simple stock visuals for beginners</p>
 
 <!-- SEARCH -->
-<div class="card autocomplete">
-  <input id="search" placeholder="Search Apple, Disney, TSLA, AAPL..." />
-  <div id="results" class="dropdown"></div>
+<div class="card">
+  <input id="ticker" placeholder="Enter stock ticker (AAPL, TSLA, DIS)" />
 </div>
 
-<!-- STOCK -->
+<!-- CHART -->
 <div class="card">
-  <b id="stockTitle">Select a stock</b>
-  <p id="stockDesc" class="small"></p>
-  <canvas id="chart" width="800" height="260"></canvas>
+  <b id="title">Stock Chart</b>
+  <p class="small">Simple illustrative price trend</p>
+  <canvas id="chart" width="900" height="260"></canvas>
 </div>
 
-<!-- MARKET MOVERS -->
+<!-- MOVERS -->
 <div class="card">
-  <b>🚀 Top Market Movers (Last Session)</b>
-  <div id="movers"></div>
+  <b>Market Snapshot</b>
+  <div class="list"><span>AAPL</span><span class="green">+1.8%</span></div>
+  <div class="list"><span>NVDA</span><span class="green">+2.4%</span></div>
+  <div class="list"><span>TSLA</span><span class="red">-1.2%</span></div>
+  <div class="list"><span>AMZN</span><span class="green">+0.9%</span></div>
 </div>
 
-<!-- MARKET VIDEO -->
+<!-- VIDEO -->
 <div class="card">
-  <b>📺 Market Recap</b>
-  <p class="small">Daily market commentary & conditions</p>
-  <iframe id="marketVideo" allowfullscreen></iframe>
-  <p id="videoFallback" class="small" style="display:none">
-    Market video will be available during the next trading session.
-  </p>
-</div>
-
-<!-- MARKET LINKS -->
-<div class="card">
-  <b>📰 Market Coverage</b>
-  <ul class="small">
-    <li><a href="https://www.cnbc.com/markets/" target="_blank">CNBC Markets</a></li>
-    <li><a href="https://www.bloomberg.com/markets" target="_blank">Bloomberg Markets</a></li>
-    <li><a href="https://finance.yahoo.com/" target="_blank">Yahoo Finance</a></li>
-  </ul>
+  <b>Market Recap</b>
+  <iframe src="https://www.youtube.com/embed/9Auq9mYxFEE" allowfullscreen></iframe>
+  <p class="small">Daily market commentary</p>
 </div>
 
 </div>
 
 <script>
-/* ================= CONFIG ================= */
-const POLYGON_API_KEY = "REPLACE_WITH_YOUR_KEY_LATER";
-
-/* ================= SEARCH ================= */
-const search = document.getElementById("search");
-const results = document.getElementById("results");
-
-search.addEventListener("input", async () => {
-  const q = search.value.trim();
-  if(q.length < 2){
-    results.innerHTML="";
-    return;
-  }
-
-  const r = await fetch(
-    `https://api.polygon.io/v3/reference/tickers?search=${q}&market=stocks&active=true&limit=8&apiKey=${POLYGON_API_KEY}`
-  );
-  const d = await r.json();
-
-  results.innerHTML="";
-  (d.results || []).forEach(s=>{
-    const div = document.createElement("div");
-    div.textContent = `${s.ticker} — ${s.name}`;
-    div.onclick = ()=>selectStock(s.ticker, s.name);
-    results.appendChild(div);
-  });
-});
-
-/* ================= CHART ================= */
 const canvas = document.getElementById("chart");
 const ctx = canvas.getContext("2d");
 
-function drawChart(prices){
+function drawFakeChart(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  if(!prices.length) return;
-
-  const max = Math.max(...prices);
-  const min = Math.min(...prices);
-
   ctx.beginPath();
   ctx.strokeStyle="#22c55e";
   ctx.lineWidth=2;
 
-  prices.forEach((p,i)=>{
-    const x = i*(canvas.width/(prices.length-1));
-    const y = canvas.height-((p-min)/(max-min))*canvas.height;
-    if(i===0) ctx.moveTo(x,y);
-    else ctx.lineTo(x,y);
-  });
-
+  let y=130;
+  for(let i=0;i<30;i++){
+    y += (Math.random()-0.5)*15;
+    const x=i*(canvas.width/29);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
   ctx.stroke();
 }
 
-/* ================= LOAD STOCK ================= */
-async function selectStock(ticker,name){
-  results.innerHTML="";
-  document.getElementById("stockTitle").textContent = `${name} (${ticker})`;
-  document.getElementById("stockDesc").textContent =
-    "Simple price movement from recent sessions.";
+drawFakeChart();
 
-  const r = await fetch(
-    `https://api.polygon.io/v2/aggs/ticker/${ticker}/range/1/day/2024-01-01/2025-12-31?adjusted=true&sort=asc&limit=120&apiKey=${POLYGON_API_KEY}`
-  );
-  const d = await r.json();
-  drawChart((d.results||[]).map(x=>x.c));
-}
-
-/* ================= MOVERS ================= */
-async function loadMovers(){
-  const r = await fetch(
-    `https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/gainers?apiKey=${POLYGON_API_KEY}`
-  );
-  const d = await r.json();
-  const box = document.getElementById("movers");
-  box.innerHTML="";
-
-  (d.tickers||[]).slice(0,6).forEach(t=>{
-    box.innerHTML += `
-      <div class="list">
-        <span>${t.ticker}</span>
-        <span class="${t.todaysChangePerc>=0?'green':'red'}">
-          ${t.todaysChangePerc.toFixed(2)}%
-        </span>
-      </div>`;
-  });
-}
-loadMovers();
-
-/* ================= MARKET VIDEO ================= */
-const MARKET_VIDEOS = [
-  "https://www.youtube.com/embed/9Auq9mYxFEE",
-  "https://www.youtube.com/embed/q9JXbU9zv7M",
-  "https://www.youtube.com/embed/dp8PhLsUcFE"
-];
-
-const vid = document.getElementById("marketVideo");
-const fallback = document.getElementById("videoFallback");
-
-try{
-  vid.src = MARKET_VIDEOS[Math.floor(Math.random()*MARKET_VIDEOS.length)];
-}catch{
-  fallback.style.display="block";
-}
+document.getElementById("ticker").addEventListener("change",()=>{
+  const t=document.getElementById("ticker").value.toUpperCase();
+  document.getElementById("title").innerText=`${t} Price Trend`;
+  drawFakeChart();
+});
 </script>
 
 </body>
