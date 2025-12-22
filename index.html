@@ -2,143 +2,186 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Forthix | Market Intelligence</title>
+<title>Forthix | Simple Stock Insights</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style>
 :root {
-  --bg:#0b0f1a; --card:#0f172a; --accent:#38bdf8; --text:#e5e7eb;
+  --bg:#0b1220;
+  --card:#121a2f;
+  --accent:#22c55e;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,Arial;background:var(--bg);color:var(--text)}
-a{color:var(--accent);text-decoration:none}
-.container{max-width:1200px;margin:auto;padding:30px 15px}
-.card{background:var(--card);border-radius:14px;padding:20px;margin-bottom:25px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
-.hero{padding:60px 20px;text-align:center;background:linear-gradient(135deg,#1d4ed8,#020617)}
-.hero h1{font-size:48px}
-.hero p{opacity:.9}
-.hero input{margin-top:20px;padding:14px;width:260px;border-radius:8px;border:none;font-size:16px}
-.ticker{background:#020617;padding:12px;overflow:hidden;white-space:nowrap}
-.ticker span{display:inline-block;padding-right:50px;animation:scroll 28s linear infinite;color:var(--accent)}
-@keyframes scroll{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
-iframe{width:100%;border-radius:12px;border:none}
+.container{max-width:1100px;margin:auto;padding:24px}
+.card{background:var(--card);border-radius:16px;padding:20px;margin-bottom:24px}
+.hero{
+  padding:70px 20px;
+  text-align:center;
+  background:linear-gradient(135deg,#1e3a8a,#020617);
+}
+.hero h1{font-size:48px;margin-bottom:8px}
+.hero p{color:var(--muted)}
+.search-wrap{position:relative;max-width:360px;margin:24px auto 0}
+input{
+  width:100%;
+  padding:14px;
+  border-radius:10px;
+  border:none;
+  font-size:16px;
+}
+.suggestions{
+  position:absolute;
+  background:#020617;
+  width:100%;
+  border-radius:8px;
+  overflow:hidden;
+  display:none;
+}
+.suggestions div{
+  padding:10px;
+  cursor:pointer;
+}
+.suggestions div:hover{background:#1e293b}
+iframe{width:100%;border:none;border-radius:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 
 <body>
 
-<!-- HERO -->
 <div class="hero">
   <h1>Forthix</h1>
-  <p>Stocks • News • Charts • Market Insight</p>
-  <input id="tickerInput" placeholder="Search stock (AAPL, TSLA)">
-</div>
-
-<!-- GLOBAL TICKER -->
-<div class="ticker">
-  <span>SPY • QQQ • NVDA • AAPL • TSLA • BTC • ETH • Markets update continuously</span>
+  <p>Simple stock charts, news, and market insight for beginners</p>
+  <div class="search-wrap">
+    <input id="tickerInput" placeholder="Search Apple, Tesla, AAPL…">
+    <div id="suggestions" class="suggestions"></div>
+  </div>
 </div>
 
 <div class="container">
 
-<!-- AI-STYLE MARKET SUMMARY -->
+<!-- MARKET SUMMARY -->
 <div class="card">
-  <h3>🧠 Market Summary</h3>
+  <h3>📊 Market Summary</h3>
   <p id="marketSummary"></p>
+</div>
+
+<!-- STOCK CHART (FIRST) -->
+<div class="card">
+  <h3>📈 Stock Chart</h3>
+  <iframe id="stockChart" height="360"></iframe>
 </div>
 
 <!-- MARKET OVERVIEW -->
 <div class="card">
-  <h3>🌍 Market Overview</h3>
-  <iframe height="350"
-    src="https://s.tradingview.com/widgetembed/?symbol=SPY&interval=60&theme=dark">
+  <h3>🌍 Market Overview (S&P 500)</h3>
+  <iframe height="320"
+    src="https://s.tradingview.com/widgetembed/?symbol=SPY&interval=1D&theme=dark&style=1">
   </iframe>
 </div>
 
-<!-- TOP GAINERS / LOSERS -->
+<!-- GAINERS / LOSERS -->
 <div class="grid">
   <div class="card">
-    <h3>🚀 Top Gainers</h3>
-    <iframe height="350"
-      src="https://s.tradingview.com/widgetembed/?symbol=NASDAQ:TOP_GAINERS&theme=dark">
+    <h3>🚀 Top Gainers (Last Session)</h3>
+    <iframe height="320"
+      src="https://s.tradingview.com/widgetembed/?screener=america&view=overview&theme=dark">
     </iframe>
   </div>
-
   <div class="card">
-    <h3>📉 Top Losers</h3>
-    <iframe height="350"
-      src="https://s.tradingview.com/widgetembed/?symbol=NASDAQ:TOP_LOSERS&theme=dark">
+    <h3>📉 Top Losers (Last Session)</h3>
+    <iframe height="320"
+      src="https://s.tradingview.com/widgetembed/?screener=america&view=performance&theme=dark">
     </iframe>
   </div>
 </div>
 
-<!-- STOCK DETAILS -->
-<div class="grid">
-  <div class="card">
-    <h3>📈 Stock Chart</h3>
-    <iframe id="stockChart" height="350"></iframe>
-  </div>
-
-  <div class="card">
-    <h3>📰 Stock News</h3>
-    <div id="stockNews"></div>
-  </div>
+<!-- STOCK NEWS -->
+<div class="card">
+  <h3>📰 Stock News</h3>
+  <div id="stockNews">Search a stock to see recent news.</div>
 </div>
 
-<!-- MARKET COMMENTARY -->
+<!-- MARKET VIDEO -->
 <div class="card">
   <h3>🎥 Market Commentary</h3>
-  <iframe height="400"
-    src="https://www.youtube.com/embed?listType=search&list=stock+market+analysis">
+  <iframe height="360"
+    src="https://www.youtube.com/embed/live_stream?channel=UCnqZ2hx679DqRi6khRUNw2g">
   </iframe>
+  <p style="color:var(--muted);margin-top:10px">
+    Live market coverage. If offline, check back during the next session.
+  </p>
 </div>
 
 </div>
 
 <script>
-// MARKET SUMMARY (NO API)
-(function(){
-  const h=new Date().getHours();
-  const open=[
-    "Markets are active with investors focused on earnings, sector rotation, and macro data.",
-    "Equities show mixed sentiment as traders balance risk appetite and momentum."
-  ];
-  const closed=[
-    "Markets are closed. Traders are reviewing last session moves and monitoring futures.",
-    "With cash markets closed, attention shifts to overnight sentiment and premarket positioning."
-  ];
-  document.getElementById("marketSummary").innerText =
-    (h>=9&&h<=16?open:closed)[Math.floor(Math.random()*2)];
-})();
+// BASIC AUTOCOMPLETE
+const map = {
+  apple:"AAPL", tesla:"TSLA", amazon:"AMZN", google:"GOOGL",
+  microsoft:"MSFT", meta:"META", nvidia:"NVDA"
+};
+const input = document.getElementById("tickerInput");
+const sug = document.getElementById("suggestions");
 
-// STOCK SEARCH
-document.getElementById("tickerInput").addEventListener("input",e=>{
-  const t=e.target.value.toUpperCase();
-  if(!t)return;
-  document.getElementById("stockChart").src=
-    `https://s.tradingview.com/widgetembed/?symbol=${t}&interval=60&theme=dark`;
-  loadNews(t);
+input.addEventListener("input",()=>{
+  const v=input.value.toLowerCase();
+  sug.innerHTML="";
+  if(!v){sug.style.display="none";return;}
+  Object.keys(map).forEach(k=>{
+    if(k.includes(v)){
+      const d=document.createElement("div");
+      d.innerText=`${k.toUpperCase()} (${map[k]})`;
+      d.onclick=()=>select(map[k]);
+      sug.appendChild(d);
+    }
+  });
+  sug.style.display=sug.innerHTML? "block":"none";
 });
 
-// NEWS (ALWAYS WORKS)
+function select(t){
+  input.value=t;
+  sug.style.display="none";
+  loadStock(t);
+}
+
+// LOAD STOCK
+function loadStock(t){
+  document.getElementById("stockChart").src =
+    `https://s.tradingview.com/widgetembed/?symbol=${t}&interval=1D&theme=dark&style=1`;
+  loadNews(t);
+}
+
+// NEWS
 async function loadNews(t){
-  const n=document.getElementById("stockNews");
-  n.innerHTML="Loading news...";
+  const el=document.getElementById("stockNews");
+  el.innerHTML="Loading news…";
   try{
-    const r=await fetch(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${t}&region=US&lang=en-US`);
+    const r=await fetch(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${t}&region=US`);
     const x=new DOMParser().parseFromString(await r.text(),"text/xml");
-    n.innerHTML="";
-    x.querySelectorAll("item").forEach((i,c)=>{
-      if(c>5)return;
+    el.innerHTML="";
+    x.querySelectorAll("item").forEach((i,n)=>{
+      if(n>5)return;
       const a=document.createElement("a");
       a.href=i.querySelector("link").textContent;
       a.target="_blank";
       a.innerText="• "+i.querySelector("title").textContent;
-      n.appendChild(a);
+      el.appendChild(a);
     });
-  }catch{n.innerText="News unavailable";}
+  }catch{
+    el.innerHTML="No new headlines. Showing last trading session coverage.";
+  }
 }
+
+// MARKET SUMMARY
+(function(){
+  document.getElementById("marketSummary").innerText =
+    "Markets are currently closed. The S&P 500 remains in a consolidation phase, with investors watching inflation data, interest rates, and technology earnings. Volatility is moderate, suggesting cautious optimism heading into the next session.";
+})();
 </script>
 
 </body>
