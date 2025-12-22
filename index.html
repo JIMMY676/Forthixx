@@ -2,170 +2,191 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Forthix | Simple Stock Insights</title>
+<title>Forthix | Beginner Stock Guide</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style>
-:root {
+:root{
   --bg:#0b1220;
-  --card:#121a2f;
+  --card:#111827;
   --accent:#22c55e;
+  --warn:#facc15;
+  --danger:#ef4444;
   --text:#e5e7eb;
-  --muted:#94a3b8;
+  --muted:#9ca3af;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,Arial;background:var(--bg);color:var(--text)}
-.container{max-width:1100px;margin:auto;padding:24px}
-.card{background:var(--card);border-radius:16px;padding:20px;margin-bottom:24px}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,Inter,Arial;
+  background:var(--bg);
+  color:var(--text);
+  padding-bottom:70px;
+}
+.container{max-width:1100px;margin:auto;padding:20px}
+.card{
+  background:var(--card);
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:20px;
+}
 .hero{
   padding:70px 20px;
   text-align:center;
-  background:linear-gradient(135deg,#1e3a8a,#020617);
+  background:linear-gradient(135deg,#1e40af,#020617);
 }
-.hero h1{font-size:48px;margin-bottom:8px}
+.hero h1{font-size:48px;margin:0}
 .hero p{color:var(--muted)}
-.search-wrap{position:relative;max-width:360px;margin:24px auto 0}
+.search{
+  margin:25px auto 0;
+  max-width:360px;
+}
 input{
   width:100%;
   padding:14px;
-  border-radius:10px;
+  border-radius:12px;
   border:none;
   font-size:16px;
 }
-.suggestions{
-  position:absolute;
-  background:#020617;
-  width:100%;
-  border-radius:8px;
-  overflow:hidden;
-  display:none;
+.tag{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:13px;
+  margin-top:8px;
 }
-.suggestions div{
-  padding:10px;
-  cursor:pointer;
-}
-.suggestions div:hover{background:#1e293b}
-iframe{width:100%;border:none;border-radius:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.low{background:#052e16;color:#22c55e}
+.med{background:#422006;color:#facc15}
+.high{background:#450a0a;color:#ef4444}
+iframe{width:100%;border:none;border-radius:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}}
+
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  height:60px;
+  background:#020617;
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  border-top:1px solid #1f2937;
+}
+.bottom-nav div{
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+}
+.bottom-nav div.active{color:var(--accent)}
 </style>
 </head>
 
 <body>
 
+<!-- HERO -->
 <div class="hero">
   <h1>Forthix</h1>
-  <p>Simple stock charts, news, and market insight for beginners</p>
-  <div class="search-wrap">
-    <input id="tickerInput" placeholder="Search Apple, Tesla, AAPL…">
-    <div id="suggestions" class="suggestions"></div>
+  <p>Understand stocks without feeling overwhelmed</p>
+  <div class="search">
+    <input id="tickerInput" placeholder="Search Apple, Tesla, AAPL">
   </div>
 </div>
 
 <div class="container">
 
-<!-- MARKET SUMMARY -->
+<!-- DAILY PICKS -->
 <div class="card">
-  <h3>📊 Market Summary</h3>
-  <p id="marketSummary"></p>
+  <h3>⭐ Beginner Picks (Today)</h3>
+  <p id="dailyPicks"></p>
 </div>
 
-<!-- STOCK CHART (FIRST) -->
+<!-- STOCK OVERVIEW -->
 <div class="card">
-  <h3>📈 Stock Chart</h3>
-  <iframe id="stockChart" height="360"></iframe>
+  <h3 id="stockTitle">Search a stock to begin</h3>
+  <p id="stockDesc" style="color:var(--muted)"></p>
+  <div id="riskTag"></div>
+</div>
+
+<!-- STOCK CHART -->
+<div class="card">
+  <h3>📈 Price Chart</h3>
+  <iframe id="stockChart" height="320"></iframe>
 </div>
 
 <!-- MARKET OVERVIEW -->
 <div class="card">
   <h3>🌍 Market Overview (S&P 500)</h3>
-  <iframe height="320"
-    src="https://s.tradingview.com/widgetembed/?symbol=SPY&interval=1D&theme=dark&style=1">
+  <iframe height="300"
+    src="https://s.tradingview.com/widgetembed/?symbol=SPY&interval=1D&theme=dark&style=2">
   </iframe>
 </div>
 
-<!-- GAINERS / LOSERS -->
-<div class="grid">
-  <div class="card">
-    <h3>🚀 Top Gainers (Last Session)</h3>
-    <iframe height="320"
-      src="https://s.tradingview.com/widgetembed/?screener=america&view=overview&theme=dark">
-    </iframe>
-  </div>
-  <div class="card">
-    <h3>📉 Top Losers (Last Session)</h3>
-    <iframe height="320"
-      src="https://s.tradingview.com/widgetembed/?screener=america&view=performance&theme=dark">
-    </iframe>
-  </div>
-</div>
-
-<!-- STOCK NEWS -->
+<!-- NEWS -->
 <div class="card">
-  <h3>📰 Stock News</h3>
-  <div id="stockNews">Search a stock to see recent news.</div>
+  <h3>📰 Recent News</h3>
+  <div id="stockNews">Search a stock to load news.</div>
 </div>
 
-<!-- MARKET VIDEO -->
-<div class="card">
-  <h3>🎥 Market Commentary</h3>
-  <iframe height="360"
-    src="https://www.youtube.com/embed/live_stream?channel=UCnqZ2hx679DqRi6khRUNw2g">
-  </iframe>
-  <p style="color:var(--muted);margin-top:10px">
-    Live market coverage. If offline, check back during the next session.
-  </p>
 </div>
 
+<!-- MOBILE NAV -->
+<div class="bottom-nav">
+  <div class="active">Home</div>
+  <div>Search</div>
+  <div>Picks</div>
+  <div>Profile</div>
 </div>
 
 <script>
-// BASIC AUTOCOMPLETE
-const map = {
-  apple:"AAPL", tesla:"TSLA", amazon:"AMZN", google:"GOOGL",
-  microsoft:"MSFT", meta:"META", nvidia:"NVDA"
+// BASIC STOCK DATABASE (BEGINNER FRIENDLY)
+const stocks={
+  AAPL:{name:"Apple",desc:"Apple makes consumer electronics like the iPhone, iPad, and Mac computers. It also earns recurring revenue from services such as the App Store and subscriptions.",risk:"low"},
+  TSLA:{name:"Tesla",desc:"Tesla designs electric vehicles and energy products. The stock can move quickly based on news, deliveries, and Elon Musk.",risk:"high"},
+  MSFT:{name:"Microsoft",desc:"Microsoft provides software, cloud services, and enterprise tools. It is considered a stable large-cap technology company.",risk:"low"},
+  NVDA:{name:"NVIDIA",desc:"NVIDIA designs chips used for gaming and artificial intelligence. The stock is popular but can be volatile.",risk:"medium"}
 };
-const input = document.getElementById("tickerInput");
-const sug = document.getElementById("suggestions");
 
-input.addEventListener("input",()=>{
-  const v=input.value.toLowerCase();
-  sug.innerHTML="";
-  if(!v){sug.style.display="none";return;}
-  Object.keys(map).forEach(k=>{
-    if(k.includes(v)){
-      const d=document.createElement("div");
-      d.innerText=`${k.toUpperCase()} (${map[k]})`;
-      d.onclick=()=>select(map[k]);
-      sug.appendChild(d);
-    }
-  });
-  sug.style.display=sug.innerHTML? "block":"none";
-});
-
-function select(t){
-  input.value=t;
-  sug.style.display="none";
-  loadStock(t);
-}
+// DAILY PICKS
+(function(){
+  const h=new Date().getHours();
+  document.getElementById("dailyPicks").innerText =
+    h>=9&&h<=16
+    ? "Apple (AAPL), Microsoft (MSFT), S&P 500 ETF (SPY)"
+    : "Markets closed — reviewing Apple, Microsoft, and index ETFs from last session.";
+})();
 
 // LOAD STOCK
-function loadStock(t){
-  document.getElementById("stockChart").src =
-    `https://s.tradingview.com/widgetembed/?symbol=${t}&interval=1D&theme=dark&style=1`;
+document.getElementById("tickerInput").addEventListener("change",e=>{
+  const t=e.target.value.toUpperCase();
+  if(!stocks[t])return;
+  const s=stocks[t];
+
+  document.getElementById("stockTitle").innerText=`${s.name} (${t})`;
+  document.getElementById("stockDesc").innerText=s.desc;
+
+  const tag=document.getElementById("riskTag");
+  tag.innerHTML=`<span class="tag ${s.risk==='low'?'low':s.risk==='medium'?'med':'high'}">
+    Risk: ${s.risk.toUpperCase()}
+  </span>`;
+
+  document.getElementById("stockChart").src=
+    `https://s.tradingview.com/widgetembed/?symbol=${t}&interval=1D&theme=dark&style=2`;
+
   loadNews(t);
-}
+});
 
 // NEWS
 async function loadNews(t){
   const el=document.getElementById("stockNews");
-  el.innerHTML="Loading news…";
+  el.innerHTML="Loading news...";
   try{
     const r=await fetch(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${t}&region=US`);
     const x=new DOMParser().parseFromString(await r.text(),"text/xml");
     el.innerHTML="";
     x.querySelectorAll("item").forEach((i,n)=>{
-      if(n>5)return;
+      if(n>4)return;
       const a=document.createElement("a");
       a.href=i.querySelector("link").textContent;
       a.target="_blank";
@@ -173,15 +194,9 @@ async function loadNews(t){
       el.appendChild(a);
     });
   }catch{
-    el.innerHTML="No new headlines. Showing last trading session coverage.";
+    el.innerHTML="No new headlines. Showing last session coverage.";
   }
 }
-
-// MARKET SUMMARY
-(function(){
-  document.getElementById("marketSummary").innerText =
-    "Markets are currently closed. The S&P 500 remains in a consolidation phase, with investors watching inflation data, interest rates, and technology earnings. Volatility is moderate, suggesting cautious optimism heading into the next session.";
-})();
 </script>
 
 </body>
