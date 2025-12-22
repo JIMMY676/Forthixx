@@ -1,183 +1,176 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Forthix | Simple Investing</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8" />
+<title>Forthix — Simple Investing for Beginners</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 <style>
-body{
-  margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,Inter,Arial;
-  background:#000;
-  color:#fff;
+:root{
+  --bg:#0b1220;
+  --card:#111a2e;
+  --accent:#22c55e;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
 }
-.hero{
-  padding:60px 20px;
-  text-align:center;
-  background:linear-gradient(180deg,#0a0a0a,#000);
-}
-.hero h1{font-size:46px;margin:0}
-.hero p{color:#9ca3af}
-.search-box{
-  max-width:420px;
-  margin:30px auto;
-  position:relative;
-}
-input{
-  width:100%;
-  padding:16px;
-  font-size:16px;
-  border-radius:16px;
-  border:none;
-}
-.dropdown{
-  position:absolute;
-  width:100%;
-  background:#050505;
-  border-radius:14px;
-  margin-top:8px;
-  max-height:260px;
-  overflow-y:auto;
-  display:none;
-  box-shadow:0 20px 40px rgba(0,0,0,.7);
-}
-.dropdown div{
-  padding:12px 16px;
-  border-bottom:1px solid #111;
-  cursor:pointer;
-}
-.dropdown div:hover{background:#111}
-.container{max-width:1100px;margin:auto;padding:20px}
-.card{
-  background:#0b0b0b;
-  border-radius:20px;
-  padding:20px;
-  margin-bottom:20px;
-}
-h3{margin:0 0 10px 0}
-iframe{width:100%;border:none;border-radius:16px}
-.bottom-nav{
-  position:fixed;
-  bottom:0;left:0;right:0;
-  background:#050505;
-  display:flex;
-  justify-content:space-around;
-  padding:10px 0;
-  border-top:1px solid #111;
-  font-size:12px;
-}
-.bottom-nav div{color:#aaa}
-.bottom-nav .active{color:#22c55e}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto}
+body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--text)}
+.container{max-width:980px;margin:auto;padding:20px}
+h1{font-size:36px;margin-bottom:10px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px}
+input{width:100%;padding:14px;border-radius:12px;border:none;font-size:16px}
+.autocomplete{position:relative}
+.dropdown{position:absolute;width:100%;background:#020617;border-radius:10px;max-height:220px;overflow:auto;z-index:9}
+.dropdown div{padding:10px;cursor:pointer}
+.dropdown div:hover{background:#1e293b}
+.small{color:var(--muted);font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.row{grid-template-columns:1fr}}
+canvas{width:100%;height:240px}
+.list{display:flex;justify-content:space-between;padding:6px 0}
+.green{color:#22c55e}
+.red{color:#ef4444}
+iframe{width:100%;height:260px;border-radius:12px;border:none}
 </style>
 </head>
 
 <body>
-
-<!-- HERO -->
-<div class="hero">
-  <h1>Forthix</h1>
-  <p>Beginner-friendly stock insights</p>
-
-  <div class="search-box">
-    <input id="search" placeholder="Search Apple, Tesla, Microsoft">
-    <div id="dropdown" class="dropdown"></div>
-  </div>
-</div>
-
 <div class="container">
+
+<h1>Forthix</h1>
+<p class="small">Simple stock insights for beginners</p>
+
+<!-- SEARCH -->
+<div class="card autocomplete">
+<input id="search" placeholder="Search Apple, Tesla, Disney, AAPL, TSLA..." />
+<div id="results" class="dropdown"></div>
+</div>
 
 <!-- MARKET SUMMARY -->
 <div class="card">
-  <h3>📊 Market Summary</h3>
-  <p id="summary"></p>
+<b>📊 Market Summary</b>
+<p id="summary" class="small">Markets are closed. Reviewing last session and futures.</p>
 </div>
 
-<!-- MARKET CHART -->
+<!-- MARKET OVERVIEW -->
 <div class="card">
-  <h3>🌎 Market Overview</h3>
-  <iframe height="260"
-    src="https://www.tradingview.com/embed-widget/mini-symbol-overview/?symbol=SPY&locale=en&colorTheme=dark">
-  </iframe>
+<b>🌎 Market Overview (S&P 500)</b>
+<canvas id="marketChart"></canvas>
 </div>
 
-<!-- STOCK CHART -->
+<!-- STOCK -->
 <div class="card">
-  <h3 id="stockTitle">📈 Stock Chart</h3>
-  <iframe id="chart" height="300"></iframe>
+<b id="stockTitle">Select a stock</b>
+<p id="stockInfo" class="small"></p>
+<canvas id="stockChart"></canvas>
 </div>
 
-<!-- TOP GAINERS / LOSERS -->
+<!-- GAINERS / LOSERS -->
+<div class="row">
 <div class="card">
-  <h3>🚀 Top Gainers & Losers (Last Session)</h3>
-  <iframe height="350"
-    src="https://www.tradingview.com/embed-widget/hotlists/?locale=en&colorTheme=dark">
-  </iframe>
+<b>🚀 Top Gainers (Last Session)</b>
+<div id="gainers"></div>
+</div>
+<div class="card">
+<b>📉 Top Losers (Last Session)</b>
+<div id="losers"></div>
+</div>
+</div>
+
+<!-- NEWS -->
+<div class="card">
+<b>📰 Market News</b>
+<div id="news"></div>
 </div>
 
 <!-- VIDEO -->
 <div class="card">
-  <h3>🎥 Daily Market Commentary</h3>
-  <iframe height="260"
-    src="https://www.youtube.com/embed/9nVbKq0X3mA"
-    allowfullscreen>
-  </iframe>
-  <p style="color:#9ca3af;font-size:13px">
-    Daily market recap and conditions.
-  </p>
+<b>🎥 Market Commentary</b>
+<iframe src="https://www.youtube.com/embed/9zZ8eZkz5Tg" allowfullscreen></iframe>
+<p class="small">Live market discussion & daily recap</p>
 </div>
 
-</div>
-
-<!-- MOBILE NAV -->
-<div class="bottom-nav">
-  <div class="active">Home</div>
-  <div>Search</div>
-  <div>Picks</div>
-  <div>Profile</div>
 </div>
 
 <script>
-// MARKET SUMMARY
-const h=new Date().getHours();
-document.getElementById("summary").innerText =
-  h>=9 && h<=16
-  ? "Markets are open. Traders are watching momentum, volume, and trend strength."
-  : "Markets are closed. Investors are reviewing the last session and preparing for tomorrow.";
+const API="YOUR_POLYGON_API_KEY";
 
-// STOCK LIST (reliable & fast)
-const stocks=[
-  ["AAPL","Apple"],["TSLA","Tesla"],["MSFT","Microsoft"],
-  ["NVDA","NVIDIA"],["META","Meta"],["AMZN","Amazon"],
-  ["GOOGL","Google"],["NFLX","Netflix"],["DIS","Disney"],
-  ["AMD","AMD"],["INTC","Intel"],["SPY","S&P 500 ETF"],
-  ["QQQ","Nasdaq ETF"],["DIA","Dow ETF"]
-];
-
+/* AUTOCOMPLETE SEARCH */
 const search=document.getElementById("search");
-const dropdown=document.getElementById("dropdown");
+const results=document.getElementById("results");
 
-search.addEventListener("input",()=>{
-  const q=search.value.toLowerCase();
-  dropdown.innerHTML="";
-  if(!q){dropdown.style.display="none";return;}
-  stocks.filter(s=>s[0].toLowerCase().includes(q)||s[1].toLowerCase().includes(q))
-    .forEach(s=>{
-      const d=document.createElement("div");
-      d.innerText=`${s[0]} — ${s[1]}`;
-      d.onclick=()=>selectStock(s[0],s[1]);
-      dropdown.appendChild(d);
-    });
-  dropdown.style.display="block";
-});
+search.oninput=async()=>{
+  if(search.value.length<2){results.innerHTML="";return;}
+  const r=await fetch(`https://api.polygon.io/v3/reference/tickers?search=${search.value}&active=true&limit=6&apiKey=${API}`);
+  const d=await r.json();
+  results.innerHTML="";
+  d.results?.forEach(s=>{
+    const div=document.createElement("div");
+    div.innerText=`${s.ticker} — ${s.name}`;
+    div.onclick=()=>selectStock(s.ticker,s.name);
+    results.appendChild(div);
+  });
+};
 
-function selectStock(ticker,name){
-  search.value=`${ticker}`;
-  dropdown.style.display="none";
-  document.getElementById("stockTitle").innerText=`📈 ${name} (${ticker})`;
-  document.getElementById("chart").src=
-    `https://www.tradingview.com/embed-widget/symbol-overview/?symbol=${ticker}&colorTheme=dark`;
+/* SIMPLE LINE CHART */
+function drawChart(canvas,data){
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle="#22c55e";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  data.forEach((p,i)=>{
+    const x=i*(canvas.width/(data.length-1));
+    const y=canvas.height-(p/Math.max(...data))*canvas.height;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });
+  ctx.stroke();
 }
+
+/* LOAD STOCK */
+async function selectStock(ticker,name){
+  results.innerHTML="";
+  document.getElementById("stockTitle").innerText=`${name} (${ticker})`;
+
+  const r=await fetch(`https://api.polygon.io/v2/aggs/ticker/${ticker}/range/1/day/2024-01-01/2025-12-31?apiKey=${API}`);
+  const d=await r.json();
+  const prices=d.results?.map(x=>x.c)||[];
+  drawChart(document.getElementById("stockChart"),prices);
+
+  document.getElementById("stockInfo").innerText=
+    prices.length?"Simple price trend from last sessions":"No data available";
+}
+
+/* MARKET OVERVIEW */
+(async()=>{
+  const r=await fetch(`https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2024-01-01/2025-12-31?apiKey=${API}`);
+  const d=await r.json();
+  drawChart(document.getElementById("marketChart"),d.results.map(x=>x.c));
+})();
+
+/* GAINERS / LOSERS */
+async function movers(type,el){
+  const r=await fetch(`https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/${type}?apiKey=${API}`);
+  const d=await r.json();
+  el.innerHTML="";
+  d.tickers.slice(0,6).forEach(s=>{
+    el.innerHTML+=`<div class="list">
+      <span>${s.ticker}</span>
+      <span class="${type==='gainers'?'green':'red'}">${(s.todaysChangePerc).toFixed(2)}%</span>
+    </div>`;
+  });
+}
+movers("gainers",document.getElementById("gainers"));
+movers("losers",document.getElementById("losers"));
+
+/* NEWS */
+fetch("https://feeds.finance.yahoo.com/rss/2.0/headline?s=SPY&region=US&lang=en-US")
+.then(r=>r.text()).then(t=>{
+  const p=new DOMParser().parseFromString(t,"text/xml");
+  [...p.querySelectorAll("item")].slice(0,5).forEach(i=>{
+    news.innerHTML+=`<p><a href="${i.querySelector("link").textContent}" target="_blank">${i.querySelector("title").textContent}</a></p>`;
+  });
+});
 </script>
 
 </body>
