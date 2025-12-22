@@ -1,36 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<title>Forthix — Simple Investing for Beginners</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<title>Forthix</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
-:root{
-  --bg:#0b1220;
-  --card:#111a2e;
-  --accent:#22c55e;
-  --text:#e5e7eb;
-  --muted:#9ca3af;
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto;
+  background:#0b1220;
+  color:#e5e7eb;
 }
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto}
-body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--text)}
-.container{max-width:980px;margin:auto;padding:20px}
-h1{font-size:36px;margin-bottom:10px}
-.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px}
-input{width:100%;padding:14px;border-radius:12px;border:none;font-size:16px}
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+h1{margin-bottom:6px}
+.card{
+  background:#111a2e;
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:16px;
+}
+input{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:none;
+  font-size:16px;
+}
 .autocomplete{position:relative}
-.dropdown{position:absolute;width:100%;background:#020617;border-radius:10px;max-height:220px;overflow:auto;z-index:9}
-.dropdown div{padding:10px;cursor:pointer}
+.dropdown{
+  position:absolute;
+  width:100%;
+  background:#020617;
+  border-radius:10px;
+  max-height:220px;
+  overflow:auto;
+  z-index:10;
+}
+.dropdown div{
+  padding:10px;
+  cursor:pointer;
+}
 .dropdown div:hover{background:#1e293b}
-.small{color:var(--muted);font-size:14px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:800px){.row{grid-template-columns:1fr}}
-canvas{width:100%;height:240px}
-.list{display:flex;justify-content:space-between;padding:6px 0}
+.small{color:#9ca3af;font-size:14px}
+canvas{width:100%;height:260px}
+.list{
+  display:flex;
+  justify-content:space-between;
+  padding:6px 0;
+}
 .green{color:#22c55e}
 .red{color:#ef4444}
-iframe{width:100%;height:260px;border-radius:12px;border:none}
+a{color:#60a5fa;text-decoration:none}
+iframe{
+  width:100%;
+  height:260px;
+  border:none;
+  border-radius:12px;
+}
 </style>
 </head>
 
@@ -42,135 +73,149 @@ iframe{width:100%;height:260px;border-radius:12px;border:none}
 
 <!-- SEARCH -->
 <div class="card autocomplete">
-<input id="search" placeholder="Search Apple, Tesla, Disney, AAPL, TSLA..." />
-<div id="results" class="dropdown"></div>
-</div>
-
-<!-- MARKET SUMMARY -->
-<div class="card">
-<b>📊 Market Summary</b>
-<p id="summary" class="small">Markets are closed. Reviewing last session and futures.</p>
-</div>
-
-<!-- MARKET OVERVIEW -->
-<div class="card">
-<b>🌎 Market Overview (S&P 500)</b>
-<canvas id="marketChart"></canvas>
+  <input id="search" placeholder="Search Apple, Disney, TSLA, AAPL..." />
+  <div id="results" class="dropdown"></div>
 </div>
 
 <!-- STOCK -->
 <div class="card">
-<b id="stockTitle">Select a stock</b>
-<p id="stockInfo" class="small"></p>
-<canvas id="stockChart"></canvas>
+  <b id="stockTitle">Select a stock</b>
+  <p id="stockDesc" class="small"></p>
+  <canvas id="chart" width="800" height="260"></canvas>
 </div>
 
-<!-- GAINERS / LOSERS -->
-<div class="row">
+<!-- MARKET MOVERS -->
 <div class="card">
-<b>🚀 Top Gainers (Last Session)</b>
-<div id="gainers"></div>
-</div>
-<div class="card">
-<b>📉 Top Losers (Last Session)</b>
-<div id="losers"></div>
-</div>
+  <b>🚀 Top Market Movers (Last Session)</b>
+  <div id="movers"></div>
 </div>
 
-<!-- NEWS -->
+<!-- MARKET VIDEO -->
 <div class="card">
-<b>📰 Market News</b>
-<div id="news"></div>
+  <b>📺 Market Recap</b>
+  <p class="small">Daily market commentary & conditions</p>
+  <iframe id="marketVideo" allowfullscreen></iframe>
+  <p id="videoFallback" class="small" style="display:none">
+    Market video will be available during the next trading session.
+  </p>
 </div>
 
-<!-- VIDEO -->
+<!-- MARKET LINKS -->
 <div class="card">
-<b>🎥 Market Commentary</b>
-<iframe src="https://www.youtube.com/embed/9zZ8eZkz5Tg" allowfullscreen></iframe>
-<p class="small">Live market discussion & daily recap</p>
+  <b>📰 Market Coverage</b>
+  <ul class="small">
+    <li><a href="https://www.cnbc.com/markets/" target="_blank">CNBC Markets</a></li>
+    <li><a href="https://www.bloomberg.com/markets" target="_blank">Bloomberg Markets</a></li>
+    <li><a href="https://finance.yahoo.com/" target="_blank">Yahoo Finance</a></li>
+  </ul>
 </div>
 
 </div>
 
 <script>
-const API="YOUR_POLYGON_API_KEY";
+/* ================= CONFIG ================= */
+const POLYGON_API_KEY = "REPLACE_WITH_YOUR_KEY_LATER";
 
-/* AUTOCOMPLETE SEARCH */
-const search=document.getElementById("search");
-const results=document.getElementById("results");
+/* ================= SEARCH ================= */
+const search = document.getElementById("search");
+const results = document.getElementById("results");
 
-search.oninput=async()=>{
-  if(search.value.length<2){results.innerHTML="";return;}
-  const r=await fetch(`https://api.polygon.io/v3/reference/tickers?search=${search.value}&active=true&limit=6&apiKey=${API}`);
-  const d=await r.json();
+search.addEventListener("input", async () => {
+  const q = search.value.trim();
+  if(q.length < 2){
+    results.innerHTML="";
+    return;
+  }
+
+  const r = await fetch(
+    `https://api.polygon.io/v3/reference/tickers?search=${q}&market=stocks&active=true&limit=8&apiKey=${POLYGON_API_KEY}`
+  );
+  const d = await r.json();
+
   results.innerHTML="";
-  d.results?.forEach(s=>{
-    const div=document.createElement("div");
-    div.innerText=`${s.ticker} — ${s.name}`;
-    div.onclick=()=>selectStock(s.ticker,s.name);
+  (d.results || []).forEach(s=>{
+    const div = document.createElement("div");
+    div.textContent = `${s.ticker} — ${s.name}`;
+    div.onclick = ()=>selectStock(s.ticker, s.name);
     results.appendChild(div);
   });
-};
+});
 
-/* SIMPLE LINE CHART */
-function drawChart(canvas,data){
-  const ctx=canvas.getContext("2d");
+/* ================= CHART ================= */
+const canvas = document.getElementById("chart");
+const ctx = canvas.getContext("2d");
+
+function drawChart(prices){
   ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!prices.length) return;
+
+  const max = Math.max(...prices);
+  const min = Math.min(...prices);
+
+  ctx.beginPath();
   ctx.strokeStyle="#22c55e";
   ctx.lineWidth=2;
-  ctx.beginPath();
-  data.forEach((p,i)=>{
-    const x=i*(canvas.width/(data.length-1));
-    const y=canvas.height-(p/Math.max(...data))*canvas.height;
-    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+
+  prices.forEach((p,i)=>{
+    const x = i*(canvas.width/(prices.length-1));
+    const y = canvas.height-((p-min)/(max-min))*canvas.height;
+    if(i===0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
   });
+
   ctx.stroke();
 }
 
-/* LOAD STOCK */
+/* ================= LOAD STOCK ================= */
 async function selectStock(ticker,name){
   results.innerHTML="";
-  document.getElementById("stockTitle").innerText=`${name} (${ticker})`;
+  document.getElementById("stockTitle").textContent = `${name} (${ticker})`;
+  document.getElementById("stockDesc").textContent =
+    "Simple price movement from recent sessions.";
 
-  const r=await fetch(`https://api.polygon.io/v2/aggs/ticker/${ticker}/range/1/day/2024-01-01/2025-12-31?apiKey=${API}`);
-  const d=await r.json();
-  const prices=d.results?.map(x=>x.c)||[];
-  drawChart(document.getElementById("stockChart"),prices);
-
-  document.getElementById("stockInfo").innerText=
-    prices.length?"Simple price trend from last sessions":"No data available";
+  const r = await fetch(
+    `https://api.polygon.io/v2/aggs/ticker/${ticker}/range/1/day/2024-01-01/2025-12-31?adjusted=true&sort=asc&limit=120&apiKey=${POLYGON_API_KEY}`
+  );
+  const d = await r.json();
+  drawChart((d.results||[]).map(x=>x.c));
 }
 
-/* MARKET OVERVIEW */
-(async()=>{
-  const r=await fetch(`https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2024-01-01/2025-12-31?apiKey=${API}`);
-  const d=await r.json();
-  drawChart(document.getElementById("marketChart"),d.results.map(x=>x.c));
-})();
+/* ================= MOVERS ================= */
+async function loadMovers(){
+  const r = await fetch(
+    `https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/gainers?apiKey=${POLYGON_API_KEY}`
+  );
+  const d = await r.json();
+  const box = document.getElementById("movers");
+  box.innerHTML="";
 
-/* GAINERS / LOSERS */
-async function movers(type,el){
-  const r=await fetch(`https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/${type}?apiKey=${API}`);
-  const d=await r.json();
-  el.innerHTML="";
-  d.tickers.slice(0,6).forEach(s=>{
-    el.innerHTML+=`<div class="list">
-      <span>${s.ticker}</span>
-      <span class="${type==='gainers'?'green':'red'}">${(s.todaysChangePerc).toFixed(2)}%</span>
-    </div>`;
+  (d.tickers||[]).slice(0,6).forEach(t=>{
+    box.innerHTML += `
+      <div class="list">
+        <span>${t.ticker}</span>
+        <span class="${t.todaysChangePerc>=0?'green':'red'}">
+          ${t.todaysChangePerc.toFixed(2)}%
+        </span>
+      </div>`;
   });
 }
-movers("gainers",document.getElementById("gainers"));
-movers("losers",document.getElementById("losers"));
+loadMovers();
 
-/* NEWS */
-fetch("https://feeds.finance.yahoo.com/rss/2.0/headline?s=SPY&region=US&lang=en-US")
-.then(r=>r.text()).then(t=>{
-  const p=new DOMParser().parseFromString(t,"text/xml");
-  [...p.querySelectorAll("item")].slice(0,5).forEach(i=>{
-    news.innerHTML+=`<p><a href="${i.querySelector("link").textContent}" target="_blank">${i.querySelector("title").textContent}</a></p>`;
-  });
-});
+/* ================= MARKET VIDEO ================= */
+const MARKET_VIDEOS = [
+  "https://www.youtube.com/embed/9Auq9mYxFEE",
+  "https://www.youtube.com/embed/q9JXbU9zv7M",
+  "https://www.youtube.com/embed/dp8PhLsUcFE"
+];
+
+const vid = document.getElementById("marketVideo");
+const fallback = document.getElementById("videoFallback");
+
+try{
+  vid.src = MARKET_VIDEOS[Math.floor(Math.random()*MARKET_VIDEOS.length)];
+}catch{
+  fallback.style.display="block";
+}
 </script>
 
 </body>
