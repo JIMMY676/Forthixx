@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blackwood Coffee — Specialty Coffee Roasters</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brown-deep:   #1C0F08;
+      --brown-dark:   #2E1A0E;
+      --brown-mid:    #5C3317;
+      --brown-warm:   #8B4513;
+      --caramel:      #C8773F;
+      --gold:         #D4A853;
+      --cream:        #F5E6D3;
+      --cream-light:  #FAF7F2;
+      --white:        #FFFFFF;
+      --text-dark:    #1C0F08;
+      --text-muted:   #6B4E35;
+      --radius-sm:    6px;
+      --radius-md:    12px;
+      --radius-lg:    20px;
+      --shadow-sm:    0 2px 8px rgba(28,15,8,.08);
+      --shadow-md:    0 8px 24px rgba(28,15,8,.12);
+      --shadow-lg:    0 20px 48px rgba(28,15,8,.18);
+      --transition:   all 200ms ease;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 68px;
+      background: rgba(28,15,8,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(200,119,63,.15);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: .04em;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--caramel); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: rgba(245,230,211,.7);
+      text-decoration: none;
+      font-size: .875rem;
+      font-weight: 500;
+      letter-spacing: .04em;
+      transition: var(--transition);
+    }
+    .nav-links a:hover { color: var(--caramel); }
+
+    .nav-cta {
+      background: var(--caramel);
+      color: var(--white) !important;
+      padding: 9px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 600 !important;
+      opacity: 1 !important;
+    }
+    .nav-cta:hover { background: var(--gold) !important; color: var(--brown-deep) !important; }
+
+    .nav-toggle { display: none; background: none; border: none; cursor: pointer; padding: 8px; }
+    .nav-toggle span {
+      display: block; width: 22px; height: 2px;
+      background: var(--cream); margin: 5px 0;
+      transition: var(--transition);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 68px 5% 0;
+      background: var(--brown-deep);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 80% 50%, rgba(200,119,63,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 80% at 10% 80%, rgba(92,51,23,.4) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 80px 0;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: rgba(200,119,63,.15);
+      border: 1px solid rgba(200,119,63,.3);
+      color: var(--caramel);
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-badge::before { content: '★'; font-size: .7rem; }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--cream);
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--caramel);
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: rgba(245,230,211,.65);
+      max-width: 420px;
+      margin-bottom: 2.25rem;
+      line-height: 1.75;
+    }
+
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--caramel);
+      color: var(--white);
+      padding: 14px 28px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: .9375rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+    }
+    .btn-primary:hover {
+      background: var(--gold);
+      color: var(--brown-deep);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(200,119,63,.35);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: transparent;
+      color: var(--cream);
+      padding: 13px 28px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(245,230,211,.25);
+      font-weight: 500;
+      font-size: .9375rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-outline:hover {
+      border-color: var(--caramel);
+      color: var(--caramel);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(245,230,211,.1);
+    }
+    .hero-stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--caramel);
+      line-height: 1;
+    }
+    .hero-stat-label {
+      font-size: .8rem;
+      color: rgba(245,230,211,.5);
+      margin-top: .25rem;
+      letter-spacing: .04em;
+    }
+
+    .hero-visual {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 80px 0;
+    }
+
+    .coffee-card {
+      width: 340px;
+      background: var(--brown-dark);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      border: 1px solid rgba(200,119,63,.2);
+      box-shadow: var(--shadow-lg), 0 0 60px rgba(200,119,63,.08);
+      position: relative;
+    }
+
+    .coffee-cup-svg {
+      width: 100%;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .coffee-cup-svg svg {
+      width: 160px;
+      height: 160px;
+      filter: drop-shadow(0 8px 24px rgba(200,119,63,.3));
+    }
+
+    .coffee-card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: .375rem;
+    }
+    .coffee-card-desc {
+      font-size: .8rem;
+      color: rgba(245,230,211,.5);
+      margin-bottom: 1.25rem;
+      line-height: 1.6;
+    }
+    .coffee-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .coffee-card-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--caramel);
+    }
+    .coffee-card-btn {
+      background: var(--caramel);
+      color: white;
+      border: none;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-size: .875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .coffee-card-btn:hover {
+      background: var(--gold);
+      color: var(--brown-deep);
+      transform: translateY(-1px);
+    }
+
+    .floating-tag {
+      position: absolute;
+      background: var(--brown-mid);
+      border: 1px solid rgba(200,119,63,.3);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--cream);
+      font-size: .75rem;
+      box-shadow: var(--shadow-md);
+    }
+    .floating-tag-1 { top: -16px; right: -20px; }
+    .floating-tag-2 { bottom: 40px; left: -28px; }
+    .floating-tag strong { display: block; color: var(--caramel); font-weight: 600; font-size: .85rem; }
+
+    /* ── MARQUEE ── */
+    .marquee-section {
+      background: var(--caramel);
+      padding: 14px 0;
+      overflow: hidden;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 3rem;
+      animation: marquee 28s linear infinite;
+      white-space: nowrap;
+      width: max-content;
+    }
+    .marquee-item {
+      color: rgba(255,255,255,.85);
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .marquee-item::after { content: '●'; color: rgba(255,255,255,.4); font-size: .5rem; }
+    @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 100px 5%; }
+
+    .section-label {
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--caramel);
+      margin-bottom: .75rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--brown-deep);
+      margin-bottom: 1rem;
+    }
+    .section-title em { font-style: italic; color: var(--caramel); }
+    .section-subtitle {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 520px;
+      line-height: 1.75;
+    }
+    .section-header { margin-bottom: 3.5rem; }
+    .section-header.center { text-align: center; }
+    .section-header.center .section-subtitle { margin: 0 auto; }
+
+    /* ── MENU ── */
+    .menu { background: var(--cream-light); }
+
+    .menu-tabs {
+      display: flex;
+      gap: .5rem;
+      margin-bottom: 2.5rem;
+      background: var(--cream);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .menu-tab {
+      padding: 9px 22px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .menu-tab.active {
+      background: var(--brown-dark);
+      color: var(--cream);
+    }
+    .menu-tab:hover:not(.active) { color: var(--brown-warm); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .menu-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      border: 1px solid rgba(28,15,8,.06);
+    }
+    .menu-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-4px);
+    }
+
+    .menu-card-img {
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-card-body { padding: 18px 20px 20px; }
+    .menu-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.075rem;
+      font-weight: 600;
+      color: var(--brown-deep);
+      margin-bottom: .3rem;
+    }
+    .menu-card-desc {
+      font-size: .8rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 1rem;
+    }
+    .menu-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .menu-card-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--brown-warm);
+    }
+    .menu-card-tag {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 100px;
+      background: rgba(200,119,63,.12);
+      color: var(--caramel);
+    }
+
+    /* ── ABOUT ── */
+    .about {
+      background: var(--brown-deep);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .about .section-title { color: var(--cream); }
+    .about .section-subtitle { color: rgba(245,230,211,.6); }
+    .about .section-label { color: var(--caramel); }
+
+    .about-features { margin-top: 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .about-feature {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .about-feature-icon {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      background: rgba(200,119,63,.15);
+      border: 1px solid rgba(200,119,63,.25);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .about-feature-text strong {
+      display: block;
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: .2rem;
+    }
+    .about-feature-text p {
+      font-size: .8rem;
+      color: rgba(245,230,211,.5);
+      line-height: 1.6;
+    }
+
+    .about-visual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .about-img-card {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      aspect-ratio: 3/4;
+      background: var(--brown-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      border: 1px solid rgba(200,119,63,.15);
+      transition: var(--transition);
+    }
+    .about-img-card:nth-child(2) { margin-top: 2.5rem; }
+    .about-img-card:hover { border-color: rgba(200,119,63,.4); }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials { background: var(--cream); }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .review-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      border: 1px solid rgba(28,15,8,.07);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .review-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+
+    .review-stars {
+      color: var(--gold);
+      font-size: .9rem;
+      margin-bottom: 1rem;
+      letter-spacing: .1em;
+    }
+    .review-text {
+      font-size: .9375rem;
+      color: var(--text-dark);
+      line-height: 1.75;
+      margin-bottom: 1.25rem;
+      font-style: italic;
+    }
+    .review-text::before { content: '"'; font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--caramel); line-height: 0; vertical-align: -0.5rem; margin-right: .15rem; }
+    .review-author { display: flex; align-items: center; gap: .75rem; }
+    .review-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--brown-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .review-author-name {
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--brown-deep);
+    }
+    .review-author-role {
+      font-size: .75rem;
+      color: var(--text-muted);
+    }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: var(--brown-dark);
+      padding: 80px 5%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(200,119,63,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-banner h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 1rem;
+      position: relative;
+    }
+    .cta-banner h2 em { font-style: italic; color: var(--caramel); }
+    .cta-banner p {
+      color: rgba(245,230,211,.6);
+      max-width: 460px;
+      margin: 0 auto 2.25rem;
+      line-height: 1.75;
+      position: relative;
+    }
+    .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--brown-deep);
+      padding: 60px 5% 32px;
+      border-top: 1px solid rgba(200,119,63,.12);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: .75rem;
+    }
+    .footer-brand span { color: var(--caramel); }
+    .footer-tagline {
+      font-size: .85rem;
+      color: rgba(245,230,211,.4);
+      line-height: 1.65;
+      margin-bottom: 1.5rem;
+      max-width: 240px;
+    }
+    .footer-social {
+      display: flex;
+      gap: .625rem;
+    }
+    .footer-social-btn {
+      width: 36px;
+      height: 36px;
+      background: rgba(245,230,211,.06);
+      border: 1px solid rgba(245,230,211,.1);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(245,230,211,.5);
+      font-size: .8rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .footer-social-btn:hover {
+      background: rgba(200,119,63,.2);
+      border-color: rgba(200,119,63,.4);
+      color: var(--caramel);
+    }
+
+    .footer-col-title {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(245,230,211,.3);
+      margin-bottom: 1.25rem;
+    }
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .7rem;
+    }
+    .footer-links a {
+      font-size: .875rem;
+      color: rgba(245,230,211,.55);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .footer-links a:hover { color: var(--caramel); }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(245,230,211,.06);
+    }
+    .footer-bottom p {
+      font-size: .8rem;
+      color: rgba(245,230,211,.3);
+    }
+    .footer-bottom a {
+      color: rgba(245,230,211,.3);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .footer-bottom a:hover { color: var(--caramel); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .about { grid-template-columns: 1fr; gap: 3rem; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      section { padding: 70px 5%; }
+      .nav-links { display: none; }
+      .nav-toggle { display: block; }
+      .hero-stats { gap: 1.5rem; }
+      .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-bottom { flex-direction: column; gap: .75rem; text-align: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 600ms ease both;
+    }
+    .fade-up-1 { animation-delay: 100ms; }
+    .fade-up-2 { animation-delay: 220ms; }
+    .fade-up-3 { animation-delay: 340ms; }
+    .fade-up-4 { animation-delay: 460ms; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#"><span>Blackwood</span> Coffee</a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#cta" class="nav-cta">Order Now</a></li>
+  </ul>
+  <button class="nav-toggle" aria-label="Toggle menu" onclick="this.classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge fade-up">Specialty Roasters Since 2012</div>
+    <h1 class="fade-up fade-up-1">Coffee Crafted<br>with <em>Soul &amp; Care</em></h1>
+    <p class="fade-up fade-up-2">
+      From single-origin beans to perfectly pulled espresso — every cup at Blackwood is a moment worth savoring.
+    </p>
+    <div class="hero-actions fade-up fade-up-3">
+      <a href="#menu" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        View Menu
+      </a>
+      <a href="#about" class="btn-outline">Our Story →</a>
+    </div>
+    <div class="hero-stats fade-up fade-up-4">
+      <div>
+        <div class="hero-stat-num">12+</div>
+        <div class="hero-stat-label">Years roasting</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">40+</div>
+        <div class="hero-stat-label">Origins sourced</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">4.9★</div>
+        <div class="hero-stat-label">Customer rating</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="coffee-card fade-up fade-up-2">
+      <div class="floating-tag floating-tag-1">
+        <strong>Today's Pick</strong>
+        Ethiopian Yirgacheffe
+      </div>
+      <div class="floating-tag floating-tag-2">
+        <strong>⚡ Ready in</strong>
+        3–5 min
+      </div>
+
+      <!-- Illustrated coffee cup SVG -->
+      <div class="coffee-cup-svg">
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Steam wisps -->
+          <path d="M74 30 Q70 22 74 14" stroke="#C8773F" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+          <path d="M100 26 Q96 16 100 6"  stroke="#C8773F" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+          <path d="M126 30 Q122 22 126 14" stroke="#C8773F" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+          <!-- Saucer -->
+          <ellipse cx="100" cy="160" rx="65" ry="12" fill="#5C3317"/>
+          <ellipse cx="100" cy="157" rx="65" ry="10" fill="#8B4513"/>
+          <!-- Cup body -->
+          <path d="M54 85 L62 148 Q62 158 100 158 Q138 158 138 148 L146 85 Z" fill="#5C3317"/>
+          <path d="M56 85 L64 146 Q64 154 100 154 Q136 154 136 146 L144 85 Z" fill="#2E1A0E"/>
+          <!-- Coffee surface -->
+          <ellipse cx="100" cy="85" rx="44" ry="14" fill="#8B4513"/>
+          <ellipse cx="100" cy="83" rx="42" ry="12" fill="#C8773F"/>
+          <!-- Latte art heart -->
+          <path d="M100 78 Q92 68 84 73 Q76 78 84 88 L100 104 L116 88 Q124 78 116 73 Q108 68 100 78Z"
+                fill="rgba(250,247,242,0.18)"/>
+          <!-- Handle -->
+          <path d="M145 100 Q168 100 168 120 Q168 140 145 140" stroke="#5C3317" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <path d="M145 102 Q164 102 164 120 Q164 138 145 138" stroke="#2E1A0E" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <!-- Cup rim -->
+          <ellipse cx="100" cy="85" rx="44" ry="7" fill="none" stroke="#8B4513" stroke-width="3"/>
+          <!-- Shine -->
+          <ellipse cx="82" cy="108" rx="6" ry="16" fill="rgba(245,230,211,.04)" transform="rotate(-12 82 108)"/>
+        </svg>
+      </div>
+
+      <div class="coffee-card-name">Signature Flat White</div>
+      <div class="coffee-card-desc">Double ristretto · velvety microfoam · notes of dark chocolate & caramel</div>
+      <div class="coffee-card-footer">
+        <div class="coffee-card-price">$5.80</div>
+        <button class="coffee-card-btn">Order Now</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item">Single Origin Beans</span>
+    <span class="marquee-item">Direct Trade</span>
+    <span class="marquee-item">Fresh Daily Roast</span>
+    <span class="marquee-item">Organic Milk Options</span>
+    <span class="marquee-item">Specialty Grade Coffee</span>
+    <span class="marquee-item">Free WiFi</span>
+    <span class="marquee-item">Dog Friendly</span>
+    <span class="marquee-item">Artisan Pastries</span>
+    <span class="marquee-item">Single Origin Beans</span>
+    <span class="marquee-item">Direct Trade</span>
+    <span class="marquee-item">Fresh Daily Roast</span>
+    <span class="marquee-item">Organic Milk Options</span>
+    <span class="marquee-item">Specialty Grade Coffee</span>
+    <span class="marquee-item">Free WiFi</span>
+    <span class="marquee-item">Dog Friendly</span>
+    <span class="marquee-item">Artisan Pastries</span>
+  </div>
+</div>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="section-header center">
+    <div class="section-label">Our Offerings</div>
+    <h2 class="section-title">Crafted with <em>Precision</em></h2>
+    <p class="section-subtitle">Every drink is made to order using freshly ground specialty beans and whole ingredients.</p>
+  </div>
+
+  <div class="menu-tabs">
+    <button class="menu-tab active" onclick="filterMenu(this,'all')">All</button>
+    <button class="menu-tab" onclick="filterMenu(this,'espresso')">Espresso</button>
+    <button class="menu-tab" onclick="filterMenu(this,'cold')">Cold Brews</button>
+    <button class="menu-tab" onclick="filterMenu(this,'food')">Food</button>
+  </div>
+
+  <div class="menu-grid" id="menuGrid">
+    <!-- cards injected by JS -->
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div>
+    <div class="section-label">Our Story</div>
+    <h2 class="section-title">From Seed to <em>Cup</em></h2>
+    <p class="section-subtitle">
+      Blackwood started in a tiny garage in 2012 with one roasting drum and a stubborn obsession with flavor. Today we source directly from 40+ farms across Ethiopia, Colombia, Guatemala, and beyond.
+    </p>
+    <div class="about-features">
+      <div class="about-feature">
+        <div class="about-feature-icon">🌱</div>
+        <div class="about-feature-text">
+          <strong>Direct Trade</strong>
+          <p>We visit every farm we source from, paying 30–50% above market rate.</p>
+        </div>
+      </div>
+      <div class="about-feature">
+        <div class="about-feature-icon">🔥</div>
+        <div class="about-feature-text">
+          <strong>Roasted Fresh Daily</strong>
+          <p>Small-batch roasting every morning. Your coffee is never more than 48 hours from the roaster.</p>
+        </div>
+      </div>
+      <div class="about-feature">
+        <div class="about-feature-icon">♻️</div>
+        <div class="about-feature-text">
+          <strong>Zero Waste Café</strong>
+          <p>Compostable packaging, reusable cup discounts, and grounds repurposed as garden fertiliser.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-visual">
+    <div class="about-img-card">☕</div>
+    <div class="about-img-card">🫘</div>
+    <div class="about-img-card">🌿</div>
+    <div class="about-img-card">✨</div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="testimonials" id="reviews">
+  <div class="section-header center">
+    <div class="section-label">What People Say</div>
+    <h2 class="section-title">Loved by <em>Coffee Lovers</em></h2>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">The flat white here is genuinely the best I've had outside of Melbourne. The espresso is bright and complex without being bitter.</p>
+      <div class="review-author">
+        <div class="review-avatar">👩</div>
+        <div>
+          <div class="review-author-name">Sarah M.</div>
+          <div class="review-author-role">Regular customer · 3 years</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">I work from here three days a week. The vibe is perfect, the wifi is fast, and the oat latte keeps me going until 6pm.</p>
+      <div class="review-author">
+        <div class="review-avatar">👨</div>
+        <div>
+          <div class="review-author-name">James T.</div>
+          <div class="review-author-role">Freelancer · Daily visitor</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">Bought a bag of the Ethiopian Yirgacheffe to brew at home and my mornings have never been the same. Worth every penny.</p>
+      <div class="review-author">
+        <div class="review-avatar">👩‍🦱</div>
+        <div>
+          <div class="review-author-name">Priya K.</div>
+          <div class="review-author-role">Home brewer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-banner" id="cta">
+  <h2>Ready for Your Next <em>Perfect Cup?</em></h2>
+  <p>Visit us in-store or pre-order online. First-timers get 20% off with code <strong style="color:var(--caramel)">BREW20</strong>.</p>
+  <div class="cta-actions">
+    <a href="#" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.66a2 2 0 001.98-1.71L23 6H6"/></svg>
+      Order Online
+    </a>
+    <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="btn-outline">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Find Us
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand"><span>Blackwood</span> Coffee</div>
+      <p class="footer-tagline">Specialty coffee roasted with care in the heart of the city. Mon–Fri 7am–7pm · Sat–Sun 8am–6pm</p>
+      <div class="footer-social">
+        <a class="footer-social-btn" href="#" aria-label="Instagram">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a class="footer-social-btn" href="#" aria-label="Twitter">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a class="footer-social-btn" href="#" aria-label="Facebook">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Menu</div>
+      <ul class="footer-links">
+        <li><a href="#">Espresso</a></li>
+        <li><a href="#">Filter Coffee</a></li>
+        <li><a href="#">Cold Brew</a></li>
+        <li><a href="#">Pastries</a></li>
+        <li><a href="#">Whole Bean</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Visit</div>
+      <ul class="footer-links">
+        <li><a href="#">42 Roast Lane, EC1A</a></li>
+        <li><a href="#">Mon–Fri 7am–7pm</a></li>
+        <li><a href="#">Sat–Sun 8am–6pm</a></li>
+        <li><a href="#">+44 20 7946 0123</a></li>
+        <li><a href="#">hello@blackwood.coffee</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Wholesale</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Blackwood Coffee Ltd. All rights reserved.</p>
+    <p><a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Cookies</a></p>
+  </div>
+</footer>
+
+<script>
+  const menuItems = [
+    { cat:'espresso', name:'Flat White',       desc:'Double ristretto, velvety microfoam, silky texture',            price:'$5.80', tag:'Signature', bg:'#C8773F22', icon:'☕' },
+    { cat:'espresso', name:'Cortado',          desc:'Equal parts espresso and warm milk — pure and balanced',        price:'$4.50', tag:'Classic',   bg:'#8B451322', icon:'🥛' },
+    { cat:'espresso', name:'Oat Latte',        desc:'Smooth house oat milk over a double shot, zero dairy',          price:'$6.20', tag:'Vegan',     bg:'#D4A85322', icon:'🌾' },
+    { cat:'espresso', name:'Espresso',         desc:'Single or double shot of our rotating seasonal blend',          price:'$3.50', tag:'Pure',      bg:'#5C331722', icon:'⚡' },
+    { cat:'cold',     name:'Cold Brew',        desc:'18-hour cold steeped, smooth and low-acidity',                  price:'$5.50', tag:'Summer',    bg:'#2E1A0E22', icon:'🧊' },
+    { cat:'cold',     name:'Iced Matcha Latte',desc:'Ceremonial grade matcha, oat milk over ice',                    price:'$6.80', tag:'Popular',   bg:'#22543D22', icon:'🍵' },
+    { cat:'cold',     name:'Nitro Cold Brew',  desc:'Nitrogen-infused cold brew on tap — creamy without cream',      price:'$6.00', tag:'On Tap',    bg:'#2E1A0E33', icon:'💨' },
+    { cat:'food',     name:'Almond Croissant', desc:'Freshly baked, buttery layers, toasted almond frangipane',      price:'$4.80', tag:'Baked AM',  bg:'#D4A85322', icon:'🥐' },
+    { cat:'food',     name:'Banana Bread',     desc:'House-made, dark chocolate chips, lightly toasted',             price:'$4.20', tag:'Daily',     bg:'#C8773F22', icon:'🍌' },
+  ];
+
+  let activeFilter = 'all';
+
+  function filterMenu(btn, cat) {
+    document.querySelectorAll('.menu-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = cat;
+    renderMenu();
+  }
+
+  function renderMenu() {
+    const grid = document.getElementById('menuGrid');
+    const filtered = activeFilter === 'all' ? menuItems : menuItems.filter(i => i.cat === activeFilter);
+    grid.innerHTML = filtered.map(item => `
+      <div class="menu-card">
+        <div class="menu-card-img" style="background:${item.bg}">
+          <span style="font-size:3.5rem;filter:drop-shadow(0 4px 8px rgba(28,15,8,.15))">${item.icon}</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-title">${item.name}</div>
+          <div class="menu-card-desc">${item.desc}</div>
+          <div class="menu-card-footer">
+            <div class="menu-card-price">${item.price}</div>
+            <div class="menu-card-tag">${item.tag}</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  renderMenu();
+
+  // Intersection Observer for scroll-reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.menu-card, .review-card, .about-img-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 500ms ease, transform 500ms ease';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
